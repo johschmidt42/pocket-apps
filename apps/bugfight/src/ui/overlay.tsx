@@ -23,6 +23,7 @@ import type { Screen } from "../game/flow.ts";
 import { ALL_FIGHTS } from "../game/self-test.ts";
 import type { Game } from "../game/game.ts";
 import { DebugPanel } from "./debug-panel.tsx";
+import { priceIn, startSpots, type Difficulty } from "../content/difficulties.ts";
 import { CatalogScreen } from "./catalog-screen.tsx";
 import { MusicScreen } from "./music-screen.tsx";
 import { CampaignScreen } from "./campaign-screen.tsx";
@@ -93,6 +94,8 @@ export function Overlay({
   onSevenLook,
   barrelAim,
   onBarrelAim,
+  difficulty,
+  onDifficulty,
 }: {
   game: Game;
   fullscreen: Fullscreen;
@@ -125,6 +128,9 @@ export function Overlay({
   /** The aim of the barrels of the "Kernspucker", from the save game, and its change. */
   barrelAim: BarrelAim;
   onBarrelAim: (aim: BarrelAim) => void;
+  /** The difficulty of the campaign, from the save game, and its change. */
+  difficulty: Difficulty;
+  onDifficulty: (difficulty: Difficulty) => void;
 }) {
   const info = useSyncExternalStore(game.subscribe, game.info);
   // The chosen fights of the benchmark stay while the page is open: a second run is one click.
@@ -250,6 +256,7 @@ export function Overlay({
       {info.screen === "campaign" && (
         <CampaignScreen
           progress={info.progress}
+          spots={startSpots(difficulty, info.progress.spots)}
           level={info.level}
           sevenColor={info.sevenColor}
           onLevel={game.chooseLevel}
@@ -329,6 +336,8 @@ export function Overlay({
           onSevenLook={onSevenLook}
           barrelAim={barrelAim}
           onBarrelAim={onBarrelAim}
+          difficulty={difficulty}
+          onDifficulty={onDifficulty}
           frameLimit={frameLimit}
           onFrameLimit={onFrameLimit}
           graphics={graphics}
@@ -357,7 +366,9 @@ export function Overlay({
           onBack={game.back}
         />
       )}
-      {info.screen === "catalog" && <CatalogScreen progress={info.progress} onBack={game.back} />}
+      {info.screen === "catalog" && (
+        <CatalogScreen progress={info.progress} difficulty={difficulty} onBack={game.back} />
+      )}
       {info.screen === "music" && (
         <MusicScreen piece={info.piece} onPlay={game.playPiece} onBack={game.back} />
       )}
@@ -391,7 +402,7 @@ export function Overlay({
           items={choice}
           greeting={shop.greeting ?? "fork"}
           under={fork === null ? null : underOf(fork, info.progress.forks)}
-          later={WAY_PRICE}
+          later={priceIn(difficulty, WAY_PRICE)}
           onTake={game.buy}
           onHover={game.hoverWorkbench}
         />
@@ -402,6 +413,7 @@ export function Overlay({
           shop={shopOf(shop, info.progress)}
           before={soldBefore(shop)}
           highest={highestFirePower(shop)}
+          difficulty={difficulty}
           progress={info.progress}
           page={info.benchPage}
           wayTaken={info.wayTaken}
@@ -432,7 +444,7 @@ export function Overlay({
             info.mode === "campaign"
               ? {
                   result: info.result,
-                  spots: info.progress.spots,
+                  spots: startSpots(difficulty, info.progress.spots),
                   color: info.sevenColor,
                   closed: info.level !== null && isClosed(info.level, info.progress),
                   replayAsked: info.replayAsked,

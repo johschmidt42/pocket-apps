@@ -34,8 +34,8 @@ describe("the honey chamber", () => {
     const times = HONEY.passes.map((one) => one.at);
     expect(times).toEqual([...times].sort((a, b) => a - b));
     const seconds = honeySeconds({ passes: HONEY.passes });
-    expect(seconds).toBeGreaterThan(60);
-    expect(seconds).toBeLessThan(85);
+    expect(seconds).toBeGreaterThan(56);
+    expect(seconds).toBeLessThan(63);
   });
 
   test("a pass comes on time, in a chain, and its hint shows at the start", () => {

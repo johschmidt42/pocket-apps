@@ -14,6 +14,8 @@ import {
 } from "./potatobeetles.ts";
 import { createState, type GameState, type PotatoBeetle } from "./state.ts";
 import type { Tomato } from "./state-pests.ts";
+import { NO_INPUT } from "./input.ts";
+import { step } from "./step.ts";
 import { runFor, runUntil } from "./testing.ts";
 
 const { juice, smash, team } = POTATO_BEETLE;
@@ -130,6 +132,15 @@ describe("the smash", () => {
     expect(typesOf(events)).toContain("player-hit");
     expect(state.drops).toHaveLength(0);
     expect(tomatoHurts(state)).toBe(false);
+  });
+
+  test("the tomato hurts a Seven that flies into it, and then it bursts", () => {
+    const { state, tomato } = gameAt("smashed");
+    state.player.immortal = false;
+    state.player.x = tomato.x;
+    state.player.y = tomato.y;
+    expect(typesOf(step(state, NO_INPUT))).toContain("player-hit");
+    expect(typesOf(step(state, NO_INPUT))).toContain("tomato-burst");
   });
 
   test("the teams smash one after the other", () => {

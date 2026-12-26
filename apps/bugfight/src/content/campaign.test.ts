@@ -711,8 +711,8 @@ describe("the campaign", () => {
     const before = (id: string) => sumOf(LEVEL_IDS.slice(0, LEVEL_IDS.indexOf(levelOf(id).id)));
     expect(sumOf(["first-wings", "toolbox", "rain", "mini-boss"])).toBe(100);
     expect(before("nest-workshop")).toBe(300);
-    expect(before("cracker-workshop")).toBe(540);
-    expect(before("queen-workshop")).toBe(730);
+    expect(before("cracker-workshop")).toBe(526);
+    expect(before("queen-workshop")).toBe(716);
     for (const { level } of CAMPAIGN_LEVELS) {
       expect(level.pollen > 0).toBe(level.kind !== "workshop");
     }
@@ -754,6 +754,12 @@ describe("the campaign", () => {
   it("keeps at least 3 spots after a won level, and each spot costs more than the one before", () => {
     expect(progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 0, true, 1).spots).toBe(
       LEAST_SPOTS,
+    );
+    expect(progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 0, true, 1, "hard").spots).toBe(
+      1,
+    );
+    expect(progressAfterWin(NEW_PROGRESS, levelOf("first-wings"), 0, true, 1, "easy").spots).toBe(
+      7,
     );
     expect([3, 4, 5, 6].map(spotPrice)).toEqual([15, 20, 25, 30]);
   });

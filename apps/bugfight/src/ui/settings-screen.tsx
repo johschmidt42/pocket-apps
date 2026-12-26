@@ -1,3 +1,4 @@
+import { DIFFICULTIES, type Difficulty } from "../content/difficulties.ts";
 import { showsAppOnly } from "@pocket-apps/core/app-shell";
 import type { Language } from "@pocket-apps/core/language";
 import { Button } from "@pocket-apps/ui/components/button";
@@ -69,6 +70,8 @@ export function SettingsScreen({
   onSevenLook,
   barrelAim,
   onBarrelAim,
+  difficulty,
+  onDifficulty,
   frameLimit,
   onFrameLimit,
   graphics,
@@ -107,6 +110,9 @@ export function SettingsScreen({
   /** The aim of the barrels of the "Kernspucker": straight up, or swivel to the side to which Seven flies. */
   barrelAim: BarrelAim;
   onBarrelAim: (aim: BarrelAim) => void;
+  /** The difficulty of the campaign: it counts from the next level. */
+  difficulty: Difficulty;
+  onDifficulty: (difficulty: Difficulty) => void;
   /** The limit of the frame rate: the rate of the screen, or 60 to save the battery. */
   frameLimit: FrameLimit;
   onFrameLimit: (limit: FrameLimit) => void;
@@ -160,6 +166,19 @@ export function SettingsScreen({
               value={barrelAim}
               onChange={onBarrelAim}
             />
+          </div>
+          <div className="flex flex-col gap-[0.6cqw]">
+            <MenuChoice
+              label={texts.difficulty}
+              choices={DIFFICULTIES}
+              names={texts.difficultyNames}
+              columns={3}
+              value={difficulty}
+              onChange={onDifficulty}
+            />
+            <p role="status" className={SETTING_INFO}>
+              {texts.difficultyInfo[difficulty]}
+            </p>
           </div>
         </TabsContent>
         <TabsContent value="sound" className={TAB_CONTENT}>

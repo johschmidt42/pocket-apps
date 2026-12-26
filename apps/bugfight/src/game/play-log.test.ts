@@ -8,7 +8,7 @@ it("writes one line for each thing that counts for the balance, and keeps all li
   const write = vi.fn<(line: string) => void>();
   const log = createPlayLog(write);
   const state = createState(1);
-  log.started(null, NEW_PROGRESS, state);
+  log.started(null, NEW_PROGRESS, state, "normal");
   state.tick = 10 * TICKS_PER_SECOND;
   state.score = 12;
   state.dropped = 20;

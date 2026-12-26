@@ -34,8 +34,8 @@ test("the bot wins the nuptial flight with the Kernspucker, and a player that do
 });
 
 // The honey chamber of chapter 1: the bot dodges the drops of honey and shoots the honeypot ants. With the "Kernspucker"
-// and the fire power 2 to 3 (the strength of a player at this place), it killed 16 to 18 of 35 ants, collected about 36
-// grains of pollen and lost 4 to 5 spots (it dodges much better than a person). With the fire power 1, it lost. A
+// and the fire power 2 to 3 (the strength of a player at this place), it killed about half of the ants and lost
+// 4 to 5 spots (it dodges much better than a person). With the fire power 1, it lost. A
 // player who does nothing died after about 34 seconds: the drops fall on him. (The first numbers, where the bot lost at
 // most 1 spot, were much too easy for the user, 2026-12-10.)
 test("the bot wins the honey chamber with the Kernspucker, and a player that does nothing loses", () => {
@@ -45,7 +45,7 @@ test("the bot wins the honey chamber with the Kernspucker, and a player that doe
   const won = play(2, createBot(), 100, "seeds", wave, { level: 3 });
   expect(won.state.over).toBe("won");
   expect(won.state.player.spots).toBeGreaterThanOrEqual(2);
-  // The bot does not chase the pollen: it collects only about 10 of the 70 grains.
+  // The bot does not chase the pollen: it collects only about 10 grains.
   expect(won.state.score).toBeGreaterThan(5);
   expect(play(1, () => NO_INPUT, 100, "seeds", wave).state.over).toBe("lost");
 });

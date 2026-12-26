@@ -180,7 +180,7 @@ function serve(
     id: attack.nextTomato,
     team: team.id,
     ...{ x, y, prevX: x, prevY: y, fromX: x, fromY: y },
-    ...{ state: "held", ticks: 0, to: server.id, goalX: x, goalY: y, touches: 0 },
+    ...{ state: "held", ticks: 0, to: server.id, goalX: x, goalY: y, touches: 0, touched: false },
     hitPoints: TOMATO.rallyHitPoints,
   });
   attack.nextTomato += 1;
@@ -287,11 +287,15 @@ function moveTomato(
       events.push({ type: "tomato-return", x: tomato.x, y: tomato.y });
       return true;
     }
-    if (touchesSeven(state, tomato)) {
+    // It touched Seven in the last tick, and hurt him then (`tomatoHurts()`).
+    if (tomato.touched) {
       burst(state, tomato, "seven", events);
       return false;
     }
-    if (!flyTo(tomato, { x: tomato.goalX, y: tomato.goalY }, SMASH.speed)) return true;
+    if (!flyTo(tomato, { x: tomato.goalX, y: tomato.goalY }, SMASH.speed)) {
+      tomato.touched = touchesSeven(state, tomato);
+      return true;
+    }
     burst(state, tomato, "floor", events);
     return false;
   }

@@ -1,5 +1,6 @@
 import { cn } from "@pocket-apps/ui/lib/utils";
 import { firstLoop, firstTalismans } from "../content/catalog.ts";
+import { priceIn, type Difficulty } from "../content/difficulties.ts";
 import {
   NO_TALISMANS,
   TALISMAN_CHAPTERS,
@@ -14,7 +15,13 @@ import { useTexts } from "./texts.ts";
 import { PercentText } from "./percent-text.tsx";
 
 /** The talismans in the overview: a card for each one with its price, and the rule how a workshop lays them out. */
-export function CatalogTalismans({ progress }: { progress: CampaignProgress }) {
+export function CatalogTalismans({
+  progress,
+  difficulty,
+}: {
+  progress: CampaignProgress;
+  difficulty: Difficulty;
+}) {
   const texts = useTexts();
   const { owned, places } = progress.talismans;
   const first = firstTalismans();
@@ -46,7 +53,7 @@ export function CatalogTalismans({ progress }: { progress: CampaignProgress }) {
                   {owned.includes(talisman) ? (
                     <DoneMark>{texts.catalogOwned}</DoneMark>
                   ) : (
-                    texts.pollenPrice(TALISMAN_PRICES[talisman])
+                    texts.pollenPrice(priceIn(difficulty, TALISMAN_PRICES[talisman]))
                   )}
                 </p>
               </div>
@@ -70,7 +77,7 @@ export function CatalogTalismans({ progress }: { progress: CampaignProgress }) {
             </h3>
             <p className="text-[1cqw] leading-snug text-[#e6d2ad]">
               {texts.itemTexts["talisman-place"]}{" "}
-              {texts.catalogLoop(texts.partNames[loop], TALISMAN_PLACE_PRICE)}
+              {texts.catalogLoop(texts.partNames[loop], priceIn(difficulty, TALISMAN_PLACE_PRICE))}
             </p>
           </li>
         )}

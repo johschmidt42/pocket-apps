@@ -1,3 +1,4 @@
+import { DEFAULT_DIFFICULTY, startSpots, type Difficulty } from "./difficulties.ts";
 import { withPlaceThings } from "./place-things.ts";
 import type { FieldView } from "./field-view.ts";
 import { NO_SEEDHEADS } from "./seedheads.ts";
@@ -6,13 +7,7 @@ import type { BossHeart, ChanceDrop } from "./drops.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { waveOfChoices } from "./rounds.ts";
 import { ALL_POLLEN_BONUS, NO_DAMAGE_BONUS, PLAYER } from "./tuning.ts";
-import {
-  LEAST_SPOTS,
-  NO_UPGRADES,
-  POWER_PRICES,
-  UPGRADE_NAMES,
-  type Upgrades,
-} from "./upgrades.ts";
+import { NO_UPGRADES, POWER_PRICES, UPGRADE_NAMES, type Upgrades } from "./upgrades.ts";
 import {
   NO_FORKS,
   BARREL_FORK,
@@ -1183,7 +1178,7 @@ export const CAMPAIGN: CampaignPart[] = [
       // The second hazard level (the user's wish, 2026-12-10, after the big ships of Chicken Invaders 3): in the
       // storerooms, where the nest keeps its honey, honeypot ants fly slowly through the field on long paths and lay
       // drops of honey. Seven dodges the drops and shoots the ants for pollen.
-      { id: "honey-chamber", pollen: 70, kind: "hazard", hazard: "honey", form: "stores" },
+      { id: "honey-chamber", pollen: 56, kind: "hazard", hazard: "honey", form: "stores" },
       // The fungus garden of the leafcutter ants: the kamikaze ants alone, mixed waves, and the trap-jaw ants alone.
       {
         id: "fungus-garden",
@@ -3561,8 +3556,8 @@ export function heartOf(level: CampaignLevel): BossHeart | null {
 
 /**
  * The progress after a won level: the level counts as won, Seven keeps its new pollen (`newPollen()`) with the grains of
- * his talismans (`pouchPollen()`, `thistlePollen()`), and the spots that he has left, but at least `LEAST_SPOTS`: each
- * level starts with them. The map keeps the bonuses that he got in it (`bonusesWon()`).
+ * his talismans (`pouchPollen()`, `thistlePollen()`), and the spots with which his next level starts
+ * (`startSpots()`). The map keeps the bonuses that he got in it (`bonusesWon()`).
  */
 export function progressAfterWin(
   progress: CampaignProgress,
@@ -3570,6 +3565,7 @@ export function progressAfterWin(
   pollen: number,
   hurt: boolean,
   spots: number,
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
 ): CampaignProgress {
   const cleared = progress.cleared.includes(level.id)
     ? progress.cleared
@@ -3583,7 +3579,7 @@ export function progressAfterWin(
       gain === 0
         ? progress.earned
         : { ...progress.earned, [level.id]: (progress.earned[level.id] ?? 0) + gain },
-    spots: Math.min(Math.max(spots, LEAST_SPOTS), PLAYER.spots),
+    spots: startSpots(difficulty, spots),
     bonuses: withBonusesWon(progress.bonuses, level, pollen, hurt),
   };
 }

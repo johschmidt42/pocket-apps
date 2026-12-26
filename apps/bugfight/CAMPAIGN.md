@@ -124,7 +124,7 @@ The user's idea (2026-12-02): each boss fight starts with an **entrance**, as in
 
 0. **The arrival** (built in 55.0, the user's wish of 2026-12-09): Seven flies over the scene into the arena, as to a workshop. The ground gets fast and brakes (`ARRIVAL` in `src/content/tuning.ts`, `src/sim/arrival.ts`), and the things of the arena come with it from out of the field, for example the tree of the big caterpillar, the hill of the queen and the stump of the stag beetle. Nothing pops up or fades in. A new try after a death has no arrival: the arena is there at once. The workshops have the arrival too: their stand comes with the ground.
 1. **The boss comes in** from its place in the scene, for example the queen of the ants out of a tunnel.
-2. **The cry:** the boss rears up and cries out. The picture shakes (the screen shake of the effects), the scene gets dark and nearly gray, rings of light with sharp spikes grow out of its mouth (as in Silksong), and dust or pieces of its scene fly through the air. The particles are not golden: golden dots are the pollen. Each boss has its own cry, and a cry of rage at each new phase (`BOSS_ROARS` and `BOSS_RAGES` in `src/audio/event-sounds.ts`; the user's wish, 2026-12-10).
+2. **The cry:** the boss rears up and cries out. The picture shakes (the screen shake of the effects), the scene gets dark and nearly gray, rings of light with sharp spikes grow out of its mouth (as in Silksong), and dust or pieces of its scene fly through the air. The particles are not golden: golden dots are the pollen. Each boss has its own cry, and a cry of rage at each new phase (`BOSS_ROARS` and `BOSS_RAGES` in `src/audio/event-sounds.ts`; the user's wish, 2026-12-10). While it cries at the start of a new phase, no enemy shot is in the field (the user, 2026-12-26: the rings hide the shots, and Seven got hit by one that the player did not see; `clearInRage()` in `src/sim/boss.ts`). That also counts for the shots of its helpers and for what it threw.
 3. **The name:** at the bottom right (the cockpit is at the bottom left), a small line over a large name, in the font of the title of Bugfight, for example "Chapter 1" over "The Queen of the Ants" (German "Kapitel 1" and "Die Ameisenkönigin"). The name shows for 2 to 3 seconds and fades out. The texts are in English and German.
 4. **Then the fight starts.** During the entrance, nothing can hurt Seven, and the boss does not attack.
 
@@ -253,7 +253,7 @@ The ant nest (`antnest`). The user decided the place and the queen of the ants a
 1. "The Entrance" ("Der Eingang"), waves: flying ants; fire ants; flying ants with leafcutter ants; wood ants. 0.8 times the normal number, in the form "trails". (The first draft had guard ants here: the user found them wrong at the entrance.)
 2. "The Tunnels" ("Die Gänge"), waves: carpenter ants; leafcutter ants with wood ants; fire ants with wood ants; flying ants with carpenter ants. 0.85 times, in the form "brookside". (The guard ants were in this level and in the later ones: the user found them no fun, 2026-12-08. They stay in the free play.)
 3. The hazard level: "The Nuptial Flight" ("Der Hochzeitsflug"), swarms of winged ants in the form "meadow" (built in 57.0, see "The nuptial flight"). It took the place of the cave-in (built in 51.0, see "The cave-in").
-4. The first mini boss: "The Bullet Ant" ("Die Patronenameise"), in the form "burrow": she lurks in her burrow in the floor (built as a prototype on 2026-12-10, in the campaign since 61.0; see "The bullet ant" in DESIGN.md). 1150 hit points: the first and easier mini boss.
+4. The first mini boss: "The Bullet Ant" ("Die Patronenameise"), in the form "burrow": she lurks in her burrow in the floor (built as a prototype on 2026-12-10, in the campaign since 61.0; see "The bullet ant" in DESIGN.md). 978 hit points (1150 until 104.0): the first and easier mini boss.
 5. Workshop 1 ("Werkstatt"), in the form "burrow", just after the bullet ant (built in 54.0, moved in 61.0; the user, 2026-12-10: a workshop comes after each mini boss; see "The workshops of the ant nest").
 6. "The Storerooms" ("Die Vorratskammern"), waves: army ants; leafcutter ants with carpenter ants; fire ants with carpenter ants; flying ants, fire ants and leafcutter ants. 0.9 times, in the form "stores".
 7. The second hazard level: "The Honey Chamber" ("Die Honigkammer"), honeypot ants that lay drops of honey, in the form "stores" (built in 58.0, see "The honey chamber").
@@ -571,6 +571,18 @@ Rules and numbers:
 - **The music** is old, as in chapter 8. The sounds are new.
 - **Measured with the bot** (2026-12-23, as in chapter 8): it won 4 to 6 of 6 games in each level. The hardest one is the Last Feast (4 of 6). It won all fights with the bosses: the Drillmaster in 81 to 102 seconds, the Fog Crow in 82 to 100 and the Thorn King in 141 to 157 seconds, with 3 to 7 spots left. The user has not played the chapter yet.
 
+## The difficulty (built in version 105.0)
+
+The user's wish (2026-12-26): three grades, a choice in the settings ("Difficulty of the campaign", "Schwierigkeit der Kampagne"). "Normal" is the default. The player can change it at any time: it counts from the next level. The rules are in `src/content/difficulties.ts`. The enemies are the same in all grades.
+
+| Grade             | Spots at the start of a level                                    | Prices in the workshop    | Drops          |
+| ----------------- | ---------------------------------------------------------------- | ------------------------- | -------------- |
+| Easy ("Leicht")   | All 7. No workshop sells spots                                   | Half, in whole grains, up | Twice as often |
+| Normal ("Normal") | The ones that he has left, at least 3 (`LEAST_SPOTS`)            | As in this document       | As in "Drops"  |
+| Hard ("Schwer")   | The ones that he has left, also only 1. He can buy more, as ever | As on normal              | As on normal   |
+
+On easy, a won level starts again without a question: he cannot lose spots for the next level. All other numbers in this document are for "Normal".
+
 ## The journey (a test since 2026-12-07, a setting since 53.0)
 
 The user's idea (2026-12-07): a part of the campaign is one flight, not a list of levels that the player starts on the
@@ -677,11 +689,11 @@ The user found the cave-in no fun (2026-12-09) and wanted the second hazard leve
 The user liked the nuptial flight and showed a level of Chicken Invaders 3 (2026-12-10): big ships fly an S through the field and drop three slow eggs. The honey chamber ("Honigkammer") is the second hazard level of chapter 1, with this idea in the ant nest. It is the opposite of the nuptial flight: few big enemies that take many stones, in place of many small ones that take one. The numbers and the passes are in `HONEY` and `HONEYPOT` in `src/content/enemies.ts`, the logic in `src/sim/honey.ts`, the paths in `src/sim/flight-paths.ts`.
 
 - **The idea:** in the storerooms (the form "stores"), the nest keeps its honey in living pots: honeypot ants. Their back body is a big ball full of honey (see "The honeypot ant" in DESIGN.md). They fly slowly through the field on long paths.
-- **The passes:** 18 passes of 35 ants in about 75 seconds. A pass is 1 to 3 ants in a chain on one path, 1.4 seconds apart, at 190 to 220 units per second. Often two passes come at once, some on mirrored paths that cross. The paths are the paths of the nuptial flight, and a new one: "snake", a big S from the top edge to the bottom edge (the line that the user drew on the picture). (The first list, 11 passes of 23 ants, was much too easy for the user, 2026-12-10.)
+- **The passes:** 14 passes of 28 ants in about 60 seconds (until 104.0, 18 passes of 35 ants in 75 seconds: 20 % too long for the user, 2026-12-26). A pass is 1 to 3 ants in a chain on one path, 1.4 seconds apart, at 190 to 220 units per second. Often two passes come at once, some on mirrored paths that cross. The paths are the paths of the nuptial flight, and a new one: "snake", a big S from the top edge to the bottom edge (the line that the user drew on the picture). (The first list, 11 passes of 23 ants, was much too easy for the user, 2026-12-10.)
 - **The honey:** in the field, an ant lays a clutch of 3 drops of honey, 0.45 seconds apart, first 1 second after it came in, then each 3 seconds. The drops fall straight down, slowly (170 units per second), with a radius of 16 (the user wanted them larger and farther apart: first 12, and 0.22 seconds apart). Seven cannot shoot them. An ant lays no drops in the lowest 220 units of the field, and a clutch stops there: there the drops were at once on Seven. Before each clutch, the ant warns for 0.8 seconds (the user, 2026-12-12; `honeyWarning()`): its ball of honey swells, trembles and blinks, and a drop grows under it. A drop and the body of an ant cost a spot. The drops are golden teardrops with a dark rim and the pink glow of the shots of the enemies: the player sees honey, and he sees that it hurts. Each drop plops (`honeyDrop`).
-- **The pollen:** an ant takes 100 hit points (about twelve stones at the fire power 1; 80 were too few for the user). A hit on the ball of honey sounds sticky (`hitHoney`). It bursts in a splash of honey with its own sound (`deathHoneypot`), and 2 grains of pollen fall (35 ants: 70 grains). An ant that flies out of the field takes its pollen with it.
+- **The pollen:** an ant takes 100 hit points (about twelve stones at the fire power 1; 80 were too few for the user). A hit on the ball of honey sounds sticky (`hitHoney`). It bursts in a splash of honey with its own sound (`deathHoneypot`), and 2 grains of pollen fall (28 ants: 56 grains). An ant that flies out of the field takes its pollen with it.
 - **The end:** the level is won when the last pass is gone. The way to the goal counts the time. The hint at the start says "Honigtopfameisen: Abschießen, dem Honig ausweichen!" and "Jede platzt voller Pollen".
-- **The bot** (with the "Kernspucker"): with the fire power 2 to 3 (the strength of a player at this place), it kills 16 to 18 of 35 ants, collects about 10 of the 70 grains of pollen and loses 4 to 5 of 7 spots. With the fire power 1, it loses. It dodges much better than a person. A player who does nothing dies after about 34 seconds. (With 120 hit points or drops of the radius 18, the bot lost: it killed too few ants, and their drops filled the field.)
+- **The bot** (with the "Kernspucker"): with the fire power 2 to 3 (the strength of a player at this place), it kills about half of the ants, collects about 10 grains of pollen and loses 4 to 5 of 7 spots. With the fire power 1, it loses. It dodges much better than a person. A player who does nothing dies after about 34 seconds. (With 120 hit points or drops of the radius 18, the bot lost: it killed too few ants, and their drops filled the field.)
 - **The user's verdict** (2026-12-10): "passt so". The sounds stay at candidate A. **Maybe later:** a splash of honey on the floor where a drop lands.
 
 ### The flood (built on 2026-12-13)
@@ -811,7 +823,7 @@ The numbers are in `src/content/`: the bonuses in `tuning.ts`, the pollen of eac
   | Level (tutorial, chapter 1) | Pollen | Level (chapter 1)  | Pollen |
   | --------------------------- | ------ | ------------------ | ------ |
   | First Wings                 | 15     | The Storerooms     | 50     |
-  | The Toolbox                 | 25     | The Honey Chamber  | 70     |
+  | The Toolbox                 | 25     | The Honey Chamber  | 56     |
   | The Shower of Rain          | 20     | The Fungus Garden  | 60     |
   | Mini boss                   | 40     | The Seed Cracker   | 60     |
   | The Entrance                | 40     | The Crumbling Roof | 60     |
@@ -819,7 +831,7 @@ The numbers are in `src/content/`: the bonuses in `tuning.ts`, the pollen of eac
   | The Nuptial Flight          | 60     | The Flood          | 60     |
   | The Bullet Ant              | 50     | The Queen          | 100    |
 
-  In all, with the 100 pollen of the tutorial: 300 before the workshop after the bullet ant, 240 more before the workshop after the seed cracker, 190 more before the workshop before the queen. (The fork workshop at the start of the chapter gives its way for free.)
+  In all, with the 100 pollen of the tutorial: 300 before the workshop after the bullet ant, 226 more before the workshop after the seed cracker, 190 more before the workshop before the queen. (The fork workshop at the start of the chapter gives its way for free.)
 
   | Level (chapter 2) | Pollen | Level (chapter 2)  | Pollen |
   | ----------------- | ------ | ------------------ | ------ |
@@ -1127,7 +1139,7 @@ When Seven loses all his spots:
 
 ## Saving
 
-The campaign keeps its progress in the data file of Bugfight (`campaign` in `src/schema.ts`; a stateful app since 28.0, the campaign since 31.0). Today the schema version is 24. The data file is optional: without a data folder, the progress lasts until the page closes.
+The campaign keeps its progress in the data file of Bugfight (`campaign` in `src/schema.ts`; a stateful app since 28.0, the campaign since 31.0). Today the schema version is 26. The data file is optional: without a data folder, the progress lasts until the page closes.
 
 The game saves at the end of each won level (also of a hazard level and of the boss fight) and after each purchase in the workshop. When the player stops in the middle of a level, that level starts again at the next start. The next level is the first level of the list that the player has not won. An id that the list does not have does no harm: thus a removed level (for example the cave-in) breaks no file. A new level gets a new id (`LEVEL_IDS` in `src/content/campaign.ts`). The data file keeps:
 
@@ -1146,6 +1158,7 @@ The game saves at the end of each won level (also of a hazard level and of the b
 | The aim of the barrels (`barrelAim`, a setting)                                                          | 90.0, schema 19  |
 | The gifts of the mentor (`gifts`)                                                                        | 100.0, schema 23 |
 | The trigger (`forks.trigger`)                                                                            | 101.0, schema 24 |
+| The difficulty (`difficulty`, a setting)                                                                 | 105.0, schema 26 |
 
 The best score of a level is not saved (later, maybe). The migrations are in `src/migrations/`.
 

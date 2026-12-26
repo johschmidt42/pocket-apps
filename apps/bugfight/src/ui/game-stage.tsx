@@ -22,7 +22,8 @@ import { useGamepadMenu } from "./gamepad-menu.ts";
 import { DEFAULT_LANGUAGE, TEXTS, TextsContext } from "./texts.ts";
 
 /** The settings in the save game that the settings screen changes. */
-type SettingKey = "sound" | "flow" | "frameLimit" | "sevenLook" | "graphics" | "barrelAim";
+type SettingKey =
+  "sound" | "flow" | "frameLimit" | "sevenLook" | "graphics" | "barrelAim" | "difficulty";
 
 /**
  * A setting of the save game and its change: with a data folder, in the save game; without one, only in this tab
@@ -86,14 +87,15 @@ export function GameStage({
     latestPlayer.current = soundPlayer;
   }, [soundPlayer]);
   // The settings of the save game: the volume, the flow of the campaign, the limit of the frame rate, the look of
-  // Seven, the graphics and the aim of the barrels.
+  // Seven, the graphics, the aim of the barrels and the difficulty.
   const [volume, changeVolume] = useSetting("sound");
   const [flow, changeFlow] = useSetting("flow");
   const [frameLimit, changeFrameLimit] = useSetting("frameLimit");
   const [sevenLook, changeSevenLook] = useSetting("sevenLook");
   const [graphics, changeGraphics] = useSetting("graphics");
   const [barrelAim, changeBarrelAim] = useSetting("barrelAim");
-  // The flow, the limit, the look, the graphics and the aim go to the game: the game is an external system.
+  const [difficulty, changeDifficulty] = useSetting("difficulty");
+  // The flow, the limit, the look, the graphics, the aim and the difficulty go to the game: the game is an external system.
   useEffect(() => {
     game?.setFlow(flow);
   }, [game, flow]);
@@ -109,6 +111,9 @@ export function GameStage({
   useEffect(() => {
     game?.setBarrelAim(barrelAim);
   }, [game, barrelAim]);
+  useEffect(() => {
+    game?.setDifficulty(difficulty);
+  }, [game, difficulty]);
   const benchmarkSave = useBenchmarkFile(game, files);
   // The volume goes to the player: the player is an external system.
   useEffect(() => {
@@ -242,6 +247,8 @@ export function GameStage({
                 onSevenLook={changeSevenLook}
                 barrelAim={barrelAim}
                 onBarrelAim={changeBarrelAim}
+                difficulty={difficulty}
+                onDifficulty={changeDifficulty}
               />
             </UiSoundContext>
           </TextsContext>

@@ -44,12 +44,14 @@ import { toV22 } from "./migrations/to-v22.ts";
 import { toV23 } from "./migrations/to-v23.ts";
 import { toV24 } from "./migrations/to-v24.ts";
 import { toV25 } from "./migrations/to-v25.ts";
+import { toV26 } from "./migrations/to-v26.ts";
 import { CAMPAIGN_FLOWS, NEW_PROGRESS } from "./content/campaign.ts";
 import { giftsSchema } from "./content/gifts.ts";
 import { FRAME_LIMITS } from "./content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, graphicsSchema } from "./content/graphics.ts";
 import { DEFAULT_SEVEN_LOOK, SEVEN_LOOKS } from "./content/seven-looks.ts";
 import { BARREL_AIMS, DEFAULT_BARREL_AIM } from "./content/barrel-aims.ts";
+import { DEFAULT_DIFFICULTY, DIFFICULTIES } from "./content/difficulties.ts";
 
 /**
  * The data file of Bugfight (`bugfight/bugfight.json` in the data folder).
@@ -80,6 +82,7 @@ import { BARREL_AIMS, DEFAULT_BARREL_AIM } from "./content/barrel-aims.ts";
  *   version 18, `content/graphics.ts`).
  * - `barrelAim`: the aim of the barrels of the "Kernspucker", a setting: straight, or swivel (since schema version 19,
  *   `content/barrel-aims.ts`).
+ * - `difficulty`: the difficulty of the campaign, a setting (since schema version 26, `content/difficulties.ts`).
  */
 const setupSchema = z.object({
   round: roundSchema,
@@ -132,6 +135,7 @@ const bugfightSchema = z.object({
   sevenLook: z.enum(SEVEN_LOOKS),
   graphics: graphicsSchema,
   barrelAim: z.enum(BARREL_AIMS),
+  difficulty: z.enum(DIFFICULTIES),
 });
 
 export type BugfightData = z.infer<typeof bugfightSchema>;
@@ -165,6 +169,7 @@ export const schema = defineDataSchema<BugfightData>({
     sevenLook: DEFAULT_SEVEN_LOOK,
     graphics: DEFAULT_GRAPHICS,
     barrelAim: DEFAULT_BARREL_AIM,
+    difficulty: DEFAULT_DIFFICULTY,
   }),
   // Append new migrations at the end. Never change old ones.
   migrations: [
@@ -192,6 +197,7 @@ export const schema = defineDataSchema<BugfightData>({
     toV23,
     toV24,
     toV25,
+    toV26,
   ],
 });
 

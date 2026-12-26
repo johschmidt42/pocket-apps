@@ -1,5 +1,5 @@
 import { burstBell } from "./airbell.ts";
-import { burstWithBoss } from "./boss.ts";
+import { burstWithBoss, clearInRage } from "./boss.ts";
 import { stopAtNets } from "./caddis-nets.ts";
 import { moveLesson, sceneInput } from "./lesson.ts";
 import { nextWeapon } from "../content/weapons.ts";
@@ -164,6 +164,8 @@ export function step(state: GameState, wanted: Input): SimEvent[] {
   burstBell(state, events);
   // A dead boss takes all other enemies with it.
   burstWithBoss(state, events);
+  // While a boss cries for its new phase, no enemy shot flies.
+  clearInRage(state);
   moveLesson(state, events);
   greenhousePlay(state, events);
   movePinwheel(state, events);

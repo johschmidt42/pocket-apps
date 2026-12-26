@@ -1,3 +1,4 @@
+import type { Difficulty } from "../content/difficulties.ts";
 import type { CampaignLevel } from "../content/campaign.ts";
 import type { LevelResult } from "./game.ts";
 import type { CampaignProgress } from "../schema.ts";
@@ -13,7 +14,12 @@ import type { GameState } from "../sim/state.ts";
  */
 export type PlayLog = {
   /** A game starts. `level`: its level of the campaign, or null in the free play. */
-  started: (level: CampaignLevel | null, progress: CampaignProgress, state: GameState) => void;
+  started: (
+    level: CampaignLevel | null,
+    progress: CampaignProgress,
+    state: GameState,
+    difficulty: Difficulty,
+  ) => void;
   /** The events of one picture of a running game. */
   happened: (events: readonly SimEvent[], state: GameState) => void;
   /** A picture came late: the game stood still for this time. */
@@ -73,10 +79,10 @@ export function createPlayLog(write: (line: string) => void): PlayLog {
     `pollen ${String(score)} of ${String(dropped)} fallen${round.budget === null ? "" : ` (level: ${String(round.budget)})`}`;
 
   return {
-    started(level, progress, state) {
+    started(level, progress, state, difficulty) {
       hits = 0;
       specials = 0;
-      const name = level === null ? "free play" : level.id;
+      const name = level === null ? "free play" : `${level.id} (${difficulty})`;
       add(
         `START ${name}: fire power ${String(state.player.level)}, starts with ${String(state.player.spots)} spots | has ${kitOf(progress)}`,
       );

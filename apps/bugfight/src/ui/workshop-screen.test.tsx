@@ -1,3 +1,4 @@
+import type { Difficulty } from "../content/difficulties.ts";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
@@ -58,6 +59,7 @@ type View = {
   greeting: WorkshopGreeting;
   gamepad: boolean;
   wayTaken: boolean;
+  difficulty: Difficulty;
 };
 
 it("keeps the text of the last step of each special weapon short: it has to fit the bubble", () => {
@@ -100,6 +102,7 @@ function workshop(first: Partial<View> = {}, firstPage: ShopPage = "spitter") {
       <PagedWorkshop
         firstPage={firstPage}
         greeting="promise"
+        difficulty="normal"
         gamepad={false}
         wayTaken={false}
         shop={{ stock: STOCK }}
@@ -301,6 +304,16 @@ it("has no button to change between the two ways of a fork, also when Seven owns
   expect(split).toHaveAttribute("aria-disabled", "true");
   await userEvent.setup().click(split);
   expect(calls.onBuy).not.toHaveBeenCalled();
+});
+
+it("costs half on easy and sells no spots: Seven starts each level with all of them", async () => {
+  const user = userEvent.setup();
+  workshop({ difficulty: "easy", progress: { ...NEW_PROGRESS, pollen: 7, spots: 3 } });
+  await openPage(user, /Color/);
+  expect(screen.getByRole("region", { name: TEXTS.en.paintTitle(5) })).toBeVisible();
+  await openPage(user, /Basics/);
+  await user.hover(screen.getByRole("button", { name: "A spot: All spots" }));
+  expect(screen.getByText(`${TEXTS.en.spotsEachLevel} Your spots: 7 of 7.`)).toBeVisible();
 });
 
 it("paints Seven in another color for 10 pollen, if he has them", async () => {

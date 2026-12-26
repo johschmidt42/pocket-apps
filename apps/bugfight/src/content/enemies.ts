@@ -1072,27 +1072,25 @@ function pass(
 export const HONEY = {
   /**
    * The passes of the level: first one ant alone, soon chains of two and three, and often two passes at once, some on
-   * mirrored paths that cross. (The first list, 11 passes of 23 ants, was much too easy for the user, 2026-12-10.)
+   * mirrored paths that cross. (The first list, 11 passes of 23 ants, was much too easy for the user, 2026-12-10.
+   * The next one, 18 passes of 35 ants in 75 seconds, was 20 % too long for the user, 2026-12-26: some passes in the
+   * middle and the second pair of crossing snakes are gone. The time between the passes is the same.)
    */
   passes: [
     pass(2, "snake", 1),
     pass(6, "snake", 1, { side: -1 }),
     pass(11, "wave", 2),
     pass(16, "snake", 2, { side: -1 }),
-    pass(16, "arc", 1),
+    pass(16, "arc", 2),
     pass(22, "loop", 2),
     pass(26, "snake", 3, { side: -1 }),
     pass(30, "wave", 2, { speed: 200 }),
     pass(35, "snake", 2, { speed: 200 }),
     pass(35, "snake", 2, { side: -1, speed: 200 }),
-    pass(42, "arc", 2, { side: -1, speed: 200 }),
-    pass(44, "loop", 2, { speed: 200 }),
-    pass(49, "snake", 3, { speed: 210 }),
-    pass(52, "wave", 2, { side: -1, speed: 210 }),
-    pass(57, "snake", 2, { speed: 220 }),
-    pass(57, "snake", 2, { side: -1, speed: 220 }),
-    pass(63, "arc", 2, { speed: 220 }),
-    pass(63, "arc", 2, { side: -1, speed: 220 }),
+    pass(41, "snake", 3, { speed: 210 }),
+    pass(44, "wave", 2, { side: -1, speed: 210 }),
+    pass(49, "arc", 2, { speed: 220 }),
+    pass(49, "arc", 2, { side: -1, speed: 220 }),
   ],
   /** The time between the starts of two ants of a pass: they fly in a chain. */
   gapSeconds: 1.4,
@@ -1115,7 +1113,7 @@ export const HONEY = {
   dropRadius: 16,
   /** An ant lays no drops this near to the bottom edge: there the drops are at once on Seven. */
   noLayBottom: 220,
-  /** A dead honeypot ant drops this many grains of pollen: 35 ants, 70 grains (3 each before 66.0). */
+  /** A dead honeypot ant drops this many grains of pollen: 28 ants, 56 grains (3 each before 66.0). */
   pollen: 2,
   /** The hint at the start shows for this time. */
   hintSeconds: 5,

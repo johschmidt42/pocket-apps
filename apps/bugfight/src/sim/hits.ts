@@ -508,6 +508,14 @@ function dropRest(state: GameState): void {
 const isBeaten = (enemy: Enemy): boolean => isHeadless(enemy) || isCocoonSpiderling(enemy);
 
 /**
+ * True for an enemy that holds the end of its wave. The spiderlings out of a cocoon of the cave flee when they are alone. A
+ * ball without its beetles rolls out by itself: it does not hold the end of the level of the ball rollers. The bottles on the
+ * table are no enemies. A cockroach without its head is beaten: it falls over soon.
+ */
+const isFighting = (enemy: Enemy): boolean =>
+  enemy.kind !== "rollball" && enemy.kind !== "bottle" && !isBeaten(enemy);
+
+/**
  * The last enemy of a wave is dead: the next wave of the round comes after a pause (see `nextWave()` in `round.ts`).
  * Enemies of the kinds that stay (`round.staying`) do not hold the next wave. After the last wave, the game is won.
  */
@@ -517,13 +525,7 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
     round.next.length > 0
       ? state.enemies.filter((enemy) => !round.staying.includes(enemy.kind))
       : state.enemies;
-  // The spiderlings out of a cocoon of the cave flee when they are alone.
-  // A ball without its beetles rolls out by itself: it does not hold the end of the level of the ball rollers. The
-  // bottles on the table are no enemies. A cockroach without its head is beaten: it falls over soon.
-  const fighting = holding.filter(
-    (enemy) => enemy.kind !== "rollball" && enemy.kind !== "bottle" && !isBeaten(enemy),
-  );
-  if (fighting.length > 0 || state.over !== null || round.breakTicks > 0) return;
+  if (holding.some(isFighting) || state.over !== null || round.breakTicks > 0) return;
   // A lesson waits for its steps: its waves come after them.
   if (isLessonRunning(state)) return;
   // A hazard level ends in its own way.
@@ -541,6 +543,15 @@ export function checkWon(state: GameState, events: SimEvent[]): void {
 }
 
 /**
+ * True in the pause after a wave when all its enemies are beaten: nothing hurts Seven then (the user, 2026-12-26), for example
+ * a shot that still flies. After the last wave or the boss, the game is over (`over`), and nothing hurts him either. While an
+ * enemy stays for the next wave (`round.staying`), the fight goes on.
+ */
+function isWaveBeaten(state: GameState): boolean {
+  return state.round.breakTicks > 0 && !state.enemies.some(isFighting);
+}
+
+/**
  * A drop or the body of an enemy (for example the sting of a mosquito) hurts Seven: he loses one spot.
  * A burst costs him more spots. Too long a time in the stink clouds costs one spot. Without spots, the game is lost.
  */
@@ -552,6 +563,10 @@ export function playerHits(state: GameState, events: SimEvent[]): void {
     return;
   }
   if (player.immortal) return;
+  if (isWaveBeaten(state)) {
+    player.stink = 0;
+    return;
+  }
   // The shield of dew: no hit hurts Seven. A drop of an enemy that touches it bursts on it.
   if (isShielded(player)) {
     state.drops = state.drops.filter(

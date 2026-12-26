@@ -1,3 +1,4 @@
+import { DEFAULT_DIFFICULTY, priceIn, startSpots, type Difficulty } from "./difficulties.ts";
 import { isOneOf } from "@pocket-apps/core/one-of";
 import type { CampaignProgress } from "../schema.ts";
 import {
@@ -202,14 +203,20 @@ export function isOpenIn(
   return openGiftsIn(shop, progress) !== null || openChoiceIn(shop, progress) !== null;
 }
 
-/** All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. */
-export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
+/**
+ * All offers of a workshop, in the order of the workbench: also the things that Seven cannot buy now. The difficulty changes
+ * the prices. When each level starts with all spots, the spots lie there as a thing that he has already.
+ */
+export function offersIn(
+  { stock }: Shop,
+  progress: CampaignProgress,
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
+): Offer[] {
   const { pollen, upgrades, powers, ways, specials, talismans, spots } = progress;
-  const priced = (price: number): OfferState => ({
-    kind: "price",
-    price,
-    missing: Math.max(price - pollen, 0),
-  });
+  const priced = (full: number): OfferState => {
+    const price = priceIn(difficulty, full);
+    return { kind: "price", price, missing: Math.max(price - pollen, 0) };
+  };
   /** A thing with steps: the price of the next one, or the mark that there is none here. */
   const stepped = (item: WorkbenchItem, steps: Steps, price: number | undefined): Offer => ({
     item,
@@ -274,7 +281,11 @@ export function offersIn({ stock }: Shop, progress: CampaignProgress): Offer[] {
     ...forWays,
     ...forSpecials,
     ...forTalismans,
-    single("spot", spots >= PLAYER.spots, spotPrice(spots)),
+    single(
+      "spot",
+      startSpots(difficulty, spots) >= PLAYER.spots,
+      spotPrice(startSpots(difficulty, spots)),
+    ),
   ];
 }
 
@@ -409,6 +420,7 @@ export function progressAfterBuy(
   shop: Shop,
   progress: CampaignProgress,
   item: WorkbenchItem,
+  difficulty: Difficulty = DEFAULT_DIFFICULTY,
 ): CampaignProgress {
   const gifts = openGiftsIn(shop, progress);
   if (gifts !== null) return isOneOf(gifts, item) ? withGift(progress, item) : progress;
@@ -422,7 +434,9 @@ export function progressAfterBuy(
       forks: withWay(progress.forks, taken),
     };
   }
-  const offer = offersIn(shop, progress).find((one) => one.item === item);
+  const offer = offersIn(shop, progress, difficulty).find((one) => one.item === item);
   if (offer?.state.kind !== "price" || !canBuy(offer)) return progress;
-  return withItem({ ...progress, pollen: progress.pollen - offer.state.price }, item);
+  // The save game can have fewer spots than the next level starts with (after a change from "hard"): a new spot counts from there.
+  const spots = item === "spot" ? startSpots(difficulty, progress.spots) : progress.spots;
+  return withItem({ ...progress, spots, pollen: progress.pollen - offer.state.price }, item);
 }

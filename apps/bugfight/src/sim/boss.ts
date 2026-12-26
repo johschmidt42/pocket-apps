@@ -219,6 +219,29 @@ export function nextPhase(boss: Boss, events: SimEvent[]): boolean {
   return true;
 }
 
+/** The things that a boss sent at Seven and that fly or roll as shots, but are enemies: Seven can shoot most of them. */
+const THROWN = ["stagbranch", "bigseed", "leafblade", "drilllog", "countbat"] as const;
+
+/**
+ * While a boss cries at the start of a new phase, no enemy shot is in the field (the user, 2026-12-26): the rings of the cry
+ * hide the shots, and Seven got hit by one that the player did not see. Also the shots of its helpers are gone. A boss ends
+ * its own attacks (its waves, its lanes) itself, after `nextPhase()`. The step calls it after all hits on the boss and before
+ * the hits on Seven.
+ */
+export function clearInRage(state: GameState): void {
+  const boss = state.enemies.find((enemy) => isBossKind(enemy.kind) && enemy.state === "raging");
+  if (boss === undefined) return;
+  state.drops = [];
+  state.shells = [];
+  state.stinkBombs = [];
+  state.enemies = state.enemies.filter(({ kind }) => !isOneOf(THROWN, kind));
+  // The sparks of its exhaust lie on the road.
+  if (boss.kind === "blackbiker") boss.embers = [];
+  if (boss.kind === "thornking") boss.husks = [];
+  // The rings of her chorus.
+  for (const enemy of state.enemies) if (enemy.kind === "divachoir") enemy.ring = 0;
+}
+
 /**
  * When a boss dies, all other enemies in the field burst with it (the user's wish): its helpers, its carriers and the
  * enemies of its wave. Their shots in the flight are gone too. They drop no loot: the boss drops its shower. The step

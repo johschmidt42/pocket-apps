@@ -74,8 +74,8 @@ export type Powers = z.infer<typeof powersSchema>;
 export const POWER_PRICES: readonly number[] = [120, 200, 500];
 
 /**
- * Seven starts each level of the campaign with at least this many spots (the user's decision of 2026-12-10). The save
- * game keeps no fewer.
+ * Seven starts each level of the campaign with at least this many spots on the difficulty "normal" (the user's decision of
+ * 2026-12-10). See `startSpots()` in `content/difficulties.ts`.
  */
 export const LEAST_SPOTS = 3;
 

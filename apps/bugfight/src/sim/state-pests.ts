@@ -72,6 +72,8 @@ export type Tomato = {
   goalX: number;
   goalY: number;
   touches: number;
+  /** True after a smashed tomato touched Seven: it bursts in the next tick. */
+  touched: boolean;
   /** The damage that it still takes: then it bursts, or it flies back. */
   hitPoints: number;
 };

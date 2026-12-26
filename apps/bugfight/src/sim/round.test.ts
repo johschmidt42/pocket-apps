@@ -44,6 +44,31 @@ describe("a round of waves", () => {
     expect(last).toContainEqual({ type: "wave-cleared" });
   });
 
+  test("in the pause after a beaten wave, a shot that still flies does not hurt Seven", () => {
+    const shoot = (state: GameState) => {
+      const { x, y } = state.player;
+      state.drops.push({ x, y, prevX: x, prevY: y, speedX: 0, speedY: 0, radius: 6 });
+      return step(state, NO_INPUT).map(({ type }) => type);
+    };
+    const state = createState(1, WAVES.carpenters, { next: [WAVES.hornets] });
+    const { spots } = state.player;
+    killAll(state);
+    // Already in the tick in which the wave ends.
+    expect(shoot(state)).not.toContain("player-hit");
+    expect(state.round.breakTicks).toBeGreaterThan(0);
+    expect(shoot(state)).not.toContain("player-hit");
+    expect(state.player.spots).toBe(spots);
+    // The next wave can hurt him again.
+    state.drops = [];
+    runUntil(state, () => state.round.number === 2, WAVE_BREAK_SECONDS + 0.1);
+    expect(shoot(state)).toContain("player-hit");
+
+    // An enemy that stays for the next wave: the fight goes on.
+    const staying = createState(1, WAVES.carpenters, { next: [WAVES.hornets] });
+    staying.round.breakTicks = 60;
+    expect(shoot(staying)).toContain("player-hit");
+  });
+
   test("its progress: the waves that are over, and the part of the dead enemies of this wave", () => {
     const state = createState(1, WAVES.carpenters, { next: [WAVES.hornets] });
     state.player.immortal = true;

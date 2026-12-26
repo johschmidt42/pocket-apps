@@ -4,6 +4,7 @@ import { Lock } from "lucide-react";
 import { useState } from "react";
 import type { WorkshopGreeting } from "../content/campaign.ts";
 import { FORK_WAYS, FORKS, forkOf, wayAt } from "../content/forks.ts";
+import { hasAllSpots, priceIn, startSpots, type Difficulty } from "../content/difficulties.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
   canBuy,
@@ -135,6 +136,7 @@ export function WorkshopScreen({
   shop,
   before,
   highest,
+  difficulty,
   progress,
   page,
   gamepad,
@@ -156,6 +158,8 @@ export function WorkshopScreen({
   before: Sold | null;
   /** The highest fire power of this chapter: the board of the basics shows it. */
   highest: number;
+  /** The difficulty changes the prices, and how Seven gets his spots. */
+  difficulty: Difficulty;
   progress: CampaignProgress;
   /** The open page of a large workshop. */
   page: ShopPage;
@@ -182,7 +186,7 @@ export function WorkshopScreen({
   /** The news on which the pointer or the focus was: their ring of light goes out. */
   const [seen, setSeen] = useState<ReadonlySet<WorkbenchItem>>(new Set());
   const [openedAt] = useState(() => performance.now());
-  const offers = offersIn(shop, progress);
+  const offers = offersIn(shop, progress, difficulty);
   const items = offers.map(({ item }) => item);
   const layout = shopLayoutOf(items, page);
   const news = new Map(
@@ -213,8 +217,9 @@ export function WorkshopScreen({
   const textOf = (offer: Offer): string => {
     const { item, steps } = offer;
     if (item === "spot") {
-      const what = offer.state.kind === "all" ? texts.spotsHeld : texts.itemTexts.spot;
-      return `${what} ${texts.spotsOwned(progress.spots, PLAYER.spots)}.`;
+      const held = hasAllSpots(difficulty) ? texts.spotsEachLevel : texts.spotsHeld;
+      const what = offer.state.kind === "all" ? held : texts.itemTexts.spot;
+      return `${what} ${texts.spotsOwned(startSpots(difficulty, progress.spots), PLAYER.spots)}.`;
     }
     if (item === "talisman-place" && offer.state.kind === "all") {
       return texts.loopsHeld(progress.talismans.places);
@@ -303,7 +308,7 @@ export function WorkshopScreen({
       large={layout !== "shop"}
       color={sevenColor}
       pollen={progress.pollen}
-      price={PAINT_PRICE}
+      price={priceIn(difficulty, PAINT_PRICE)}
       onPaint={onPaint}
     />
   );

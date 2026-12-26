@@ -453,6 +453,16 @@ describe("bugfight", () => {
     expect(within(aim).getByRole("radio", { name: "Swivel" })).toBeChecked();
   });
 
+  it("sets the difficulty in the settings: normal first, and says what each one changes", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Settings" }));
+    const difficulty = screen.getByRole("radiogroup", { name: "Difficulty of the campaign" });
+    expect(within(difficulty).getByRole("radio", { name: "Normal" })).toBeChecked();
+    await user.click(within(difficulty).getByRole("radio", { name: "Easy" }));
+    expect(within(difficulty).getByRole("radio", { name: "Easy" })).toBeChecked();
+    expect(screen.getByText(/You start each level with all 7 spots/)).toBeVisible();
+  });
+
   it("opens the overview of all upgrades from the settings, and goes back", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Settings" }));

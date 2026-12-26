@@ -2,6 +2,14 @@ import { withPlaceThings } from "../content/place-things.ts";
 import { firstPageOf, SHOP_PAGES, shopLayoutOf, type ShopPage } from "../render/bench-places.ts";
 import { createFramePacer, type FrameLimit } from "../content/frame-limits.ts";
 import { DEFAULT_GRAPHICS, pixelsOf, type GraphicsSettings } from "../content/graphics.ts";
+import {
+  DEFAULT_DIFFICULTY,
+  dropsOf,
+  hasAllSpots,
+  priceIn,
+  startSpots,
+  type Difficulty,
+} from "../content/difficulties.ts";
 import { DEFAULT_SEVEN_COLOR, PAINT_PRICE, type SevenColor } from "../content/seven-colors.ts";
 import { DEFAULT_SEVEN_LOOK, type SevenLook } from "../content/seven-looks.ts";
 import { DEFAULT_BARREL_AIM, swivelLimitOf, type BarrelAim } from "../content/barrel-aims.ts";
@@ -145,7 +153,6 @@ import { refillCharges } from "../sim/specials.ts";
 import { equip, fullCharges, magazineOfPlayer, wearTalismans } from "../sim/upgrades.ts";
 import { isTalismanOn, talismanOf } from "../sim/talisman-signs.ts";
 import {
-  LEAST_SPOTS,
   NO_FREE_UPGRADES,
   NO_UPGRADES,
   withFreeUpgrade,
@@ -472,6 +479,8 @@ export type Game = {
   setSevenLook: (look: SevenLook) => void;
   /** The aim of the barrels from the settings: straight, or swivel. It works at once, also in a running game. */
   setBarrelAim: (aim: BarrelAim) => void;
+  /** The difficulty of the campaign: it counts from the next level that starts. */
+  setDifficulty: (difficulty: Difficulty) => void;
   /**
    * Sets the settings of the graphics (a setting of the save game), on any screen: the picture changes at once. The
    * test options of the address (`?pixels`, `?bloom=0`, `?fps`) come before the settings.
@@ -996,7 +1005,8 @@ export function createGame(
       : null;
   /** Notes a new game in the log: its level and what Seven has. */
   const logStart = () => {
-    if (!inWorkshop()) log?.started(mode === "campaign" ? level : null, progress, state);
+    if (!inWorkshop())
+      log?.started(mode === "campaign" ? level : null, progress, state, difficulty);
   };
   /** Notes in the log that the player leaves a game from the pause: it has no win and no loss. */
   const logLeft = () => {
@@ -1050,6 +1060,7 @@ export function createGame(
   let testedStep: Fight | null = null;
   /** The aim of the barrels from the settings. `stateOfGame()` reads it: thus it comes first. */
   let barrelAim: BarrelAim = DEFAULT_BARREL_AIM;
+  let difficulty: Difficulty = DEFAULT_DIFFICULTY;
   /**
    * The state of a new game.
    * - In the free play, the blocks get the next pattern in each game and in each wave. Thus each wave looks new.
@@ -1097,7 +1108,7 @@ export function createGame(
             tougher: level === null ? {} : (partOf(level).tougher ?? {}),
             pollen: 1,
             budget: level?.pollen ?? null,
-            drops: level === null ? 0 : dropFactorIn(level),
+            drops: level === null ? 0 : dropFactorIn(level) * dropsOf(difficulty),
             staying: level === null ? [] : stayingIn(level),
             rareSpots: true,
             heart: level === null ? null : heartOf(level),
@@ -1369,6 +1380,8 @@ export function createGame(
    */
   const askForReplay = (): boolean => {
     if (mode !== "campaign" || level === null || replayAsked) return false;
+    // The question is about the spots that he can lose.
+    if (hasAllSpots(difficulty)) return false;
     if (!progress.cleared.includes(level.id)) return false;
     replayAsked = true;
     publish();
@@ -1385,8 +1398,8 @@ export function createGame(
     games += 1;
     Object.assign(state, stateOfGame(again));
     // In the campaign, Seven keeps his spots from level to level: a level starts with the spots of the save game, but
-    // with at least `LEAST_SPOTS` (also after a death).
-    if (mode === "campaign") state.player.spots = Math.max(progress.spots, LEAST_SPOTS);
+    // with at least the ones of the difficulty (also after a death).
+    if (mode === "campaign") state.player.spots = startSpots(difficulty, progress.spots);
     if (options.spots !== undefined) state.player.spots = options.spots;
     state.player.level = startLevel();
     // A game of the campaign has the gear that the player bought in the workshops.
@@ -1447,11 +1460,11 @@ export function createGame(
     );
     Object.assign(state, stateOfGame());
     state.player.level = startLevel();
-    // Each level starts with at least `LEAST_SPOTS`, also a level of the journey.
+    // Each level starts with at least the spots of the difficulty, also a level of the journey.
     Object.assign(state.player, {
       // A level from another side starts at its own place: his old one can be out of the field.
       ...(state.field.view === viewBefore && { x, y }),
-      spots: Math.max(spots, LEAST_SPOTS),
+      spots: startSpots(difficulty, spots),
       immortal,
       shieldTicks,
       rushTicks,
@@ -1526,7 +1539,7 @@ export function createGame(
     spots = progress.spots,
   ) => {
     const before = nextLevel(progress);
-    progress = progressAfterWin(progress, won, pollen, damaged, spots);
+    progress = progressAfterWin(progress, won, pollen, damaged, spots, difficulty);
     const next = nextLevel(progress);
     if (next !== null && next !== before) unlockPending = true;
   };
@@ -1548,7 +1561,7 @@ export function createGame(
     if (gifts !== null) return { layout: gifts.length > 1 ? "choice" : "gift", items: gifts };
     const choice = openChoiceIn(shop, progress);
     if (choice !== null) return { layout: "choice", items: choice };
-    const items = offersIn(shop, progress).map(({ item }) => item);
+    const items = offersIn(shop, progress, difficulty).map(({ item }) => item);
     return { layout: shopLayoutOf(items, benchPage), items };
   };
   const update = (seconds: number, events: SimEvent[], benchSeconds = seconds) => {
@@ -1585,7 +1598,7 @@ export function createGame(
               items: gearOf(gearLocked() ? gearOfLevel() : progress).map(({ item }) => item),
               taken,
               // In a game, he has the spots of this moment.
-              spots: gearLocked() ? state.player.spots : Math.max(progress.spots, LEAST_SPOTS),
+              spots: gearLocked() ? state.player.spots : startSpots(difficulty, progress.spots),
               hover: workbenchHover,
               friend: null,
               helper: null,
@@ -1603,7 +1616,7 @@ export function createGame(
             workbench: {
               ...benchOf(shopOf(level, progress)),
               taken,
-              spots: progress.spots,
+              spots: startSpots(difficulty, progress.spots),
               hover: workbenchHover,
               friend: friendPick,
               // The mechanic is in the garden and in the forest; in the ant nest her sister, an ant-mimic spider.
@@ -1850,7 +1863,7 @@ export function createGame(
                 progress = { ...progress, shelf };
               }
               if (level?.kind === "workshop")
-                benchPage = firstPageOf(offersIn(shopOf(level, progress), progress));
+                benchPage = firstPageOf(offersIn(shopOf(level, progress), progress, difficulty));
               wayTaken = false;
               change("shop");
               controls.release();
@@ -1978,11 +1991,11 @@ export function createGame(
     buy(item) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
       const shop = shopOf(level, progress);
-      const next = progressAfterBuy(shop, progress, item);
+      const next = progressAfterBuy(shop, progress, item, difficulty);
       if (next === progress) return;
       log?.bought(item, progress, next);
       // The bench has the things for sale only after the gift or the choice: only then the first page with something to buy is clear.
-      if (isOpenIn(shop, progress)) benchPage = firstPageOf(offersIn(shop, next));
+      if (isOpenIn(shop, progress)) benchPage = firstPageOf(offersIn(shop, next, difficulty));
       if (openForkIn(shop, progress) !== null) wayTaken = true;
       // The mentor leaves with his gift given: in the journey, the mechanic looks after Seven when he flies on.
       if (openGiftsIn(shop, progress) !== null && state.lesson?.shop)
@@ -1991,7 +2004,7 @@ export function createGame(
       friendPick = null;
       take(item);
       // Seven flies on with his new spot (in the journey, the next level comes after the workshop).
-      state.player.spots = progress.spots;
+      state.player.spots = startSpots(difficulty, progress.spots);
       publish();
     },
     openGear,
@@ -2010,8 +2023,9 @@ export function createGame(
     paint(color) {
       if (screen !== "workshop" || level?.kind !== "workshop") return;
       if (isOpenIn(level, progress)) return;
-      if (color === sevenColor || progress.pollen < PAINT_PRICE) return;
-      const next = { ...progress, pollen: progress.pollen - PAINT_PRICE };
+      const price = priceIn(difficulty, PAINT_PRICE);
+      if (color === sevenColor || progress.pollen < price) return;
+      const next = { ...progress, pollen: progress.pollen - price };
       log?.bought(`paint ${color}`, progress, next);
       progress = next;
       sevenColor = color;
@@ -2185,6 +2199,9 @@ export function createGame(
     setBarrelAim(next) {
       barrelAim = next;
       state.player.swivelLimit = swivelLimitOf(next);
+    },
+    setDifficulty(next) {
+      difficulty = next;
     },
     setSevenLook(next) {
       if (next === sevenLook) return;

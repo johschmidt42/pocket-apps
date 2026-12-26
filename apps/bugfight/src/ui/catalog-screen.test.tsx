@@ -3,12 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import { NEW_PROGRESS, progressBefore } from "../content/campaign.ts";
 import { TALISMANS } from "../content/talismans.ts";
+import type { Difficulty } from "../content/difficulties.ts";
 import type { CampaignProgress } from "../schema.ts";
 import { CatalogScreen } from "./catalog-screen.tsx";
 
-function setup(progress: CampaignProgress) {
+function setup(progress: CampaignProgress, difficulty: Difficulty = "normal") {
   const onBack = vi.fn();
-  render(<CatalogScreen progress={progress} onBack={onBack} />);
+  render(<CatalogScreen progress={progress} difficulty={difficulty} onBack={onBack} />);
   return { onBack, user: userEvent.setup() };
 }
 
@@ -33,6 +34,15 @@ describe("the overview of all upgrades", () => {
       "4 charges in each level",
     );
     expect(screen.queryByText("You have it")).not.toBeInTheDocument();
+  });
+
+  test("shows half of the prices on easy, and no spots for sale", () => {
+    setup(NEW_PROGRESS, "easy");
+    const stones = line(/^Piercing stones/).getAllByRole("cell");
+    expect(stones[0]).toHaveTextContent("Step 1Free");
+    expect(stones[0]).toHaveTextContent("Step 275 pollen");
+    expect(screen.getByText("Each workshop also sells a new color (5 pollen).")).toBeVisible();
+    expect(screen.queryByText(/also sells spots/)).not.toBeInTheDocument();
   });
 
   test("marks what Seven has, and shows the price of the other way after the fork", () => {

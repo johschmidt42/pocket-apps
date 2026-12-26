@@ -1,3 +1,4 @@
+import type { Difficulty } from "../content/difficulties.ts";
 import type { FrameLimit } from "../content/frame-limits.ts";
 import type { ResolutionChoice } from "../content/graphics.ts";
 import type { SevenLook } from "../content/seven-looks.ts";
@@ -355,6 +356,8 @@ const ENGLISH = {
   catalogLoop: (part: string, pollen: number) => `From ${part} on, for ${String(pollen)} pollen.`,
   catalogSpots: (least: number, most: number, paint: number) =>
     `Each workshop also sells spots (${String(least)} to ${String(most)} pollen) and a new color (${String(paint)} pollen).`,
+  catalogPaint: (paint: number) =>
+    `Each workshop also sells a new color (${String(paint)} pollen).`,
   figuresInfo: "Each figure of the game in 3D, with its motions.",
   /** The settings: the way to the sound lab, and what it does. */
   sounds: "Sound lab",
@@ -447,6 +450,17 @@ const ENGLISH = {
   sevenLookNames: { new: "New", classic: "Classic" } satisfies Record<SevenLook, string>,
   barrelAim: "Barrels",
   barrelAimNames: { straight: "Straight", swivel: "Swivel" } satisfies Record<BarrelAim, string>,
+  /** The difficulty of the campaign, and what each one changes. */
+  difficulty: "Difficulty of the campaign",
+  difficultyNames: { easy: "Easy", normal: "Normal", hard: "Hard" } satisfies Record<
+    Difficulty,
+    string
+  >,
+  difficultyInfo: {
+    easy: "You start each level with all 7 spots. All things in the workshop cost half. Enemies drop help more often.",
+    normal: "You keep your spots from level to level, and you start with at least 3.",
+    hard: "You start each level with only the spots that you have left.",
+  } satisfies Record<Difficulty, string>,
   campaignFlow: "Campaign",
   campaignFlowNames: { levels: "Level by level", journey: "One flight" } satisfies Record<
     CampaignFlow,
@@ -4353,6 +4367,9 @@ const ENGLISH = {
   spotsFull: "All spots",
   /** What the spots do, when Seven has all of them: he cannot buy one more. */
   spotsHeld: "Each spot on your wing covers is one life. Your spots stay from level to level.",
+  /** The same on easy. */
+  spotsEachLevel:
+    "Each spot on your wing covers is one life. You start each level with all of them.",
   spotsOwned: (spots: number, most: number) => `Your spots: ${String(spots)} of ${String(most)}`,
   /** The steps of a thing, for a screen reader. */
   stepsOf: (has: number, all: number) => `Step ${String(has)} of ${String(all)}.`,
@@ -5060,6 +5077,8 @@ const GERMAN: Texts = {
   catalogLoop: (part, pollen) => `Ab ${part}, für ${String(pollen)} Pollen.`,
   catalogSpots: (least, most, paint) =>
     `Jede Werkstatt verkauft auch Punkte (${String(least)} bis ${String(most)} Pollen) und eine neue Farbe (${String(paint)} Pollen).`,
+  catalogPaint: (paint) =>
+    `Jede Werkstatt verkauft auch eine neue Farbe (${String(paint)} Pollen).`,
   figuresInfo: "Jede Figur des Spiels in 3D, mit ihren Bewegungen.",
   sounds: "Klanglabor",
   soundsInfo: "Hör dir die Kandidaten jedes Klangs an und wähle einen.",
@@ -5140,6 +5159,13 @@ const GERMAN: Texts = {
   sevenLookNames: { new: "Neu", classic: "Klassisch" },
   barrelAim: "Rohre",
   barrelAimNames: { straight: "Gerade", swivel: "Schwenkend" },
+  difficulty: "Schwierigkeit der Kampagne",
+  difficultyNames: { easy: "Leicht", normal: "Normal", hard: "Schwer" },
+  difficultyInfo: {
+    easy: "Du startest jedes Level mit allen 7 Lebenspunkten. In der Werkstatt kostet alles die Hälfte. Gegner lassen öfter Hilfen fallen.",
+    normal: "Deine Lebenspunkte bleiben von Level zu Level. Du startest mit mindestens 3.",
+    hard: "Du startest jedes Level nur mit den Lebenspunkten, die du noch hast.",
+  },
   campaignFlow: "Kampagne",
   campaignFlowNames: { levels: "Level für Level", journey: "Durchgehend" },
   soundPlay: "Abspielen",
@@ -9015,6 +9041,8 @@ const GERMAN: Texts = {
   spotsFull: "Du hast alle",
   spotsHeld:
     "Jeder Punkt auf deinen Flügeldecken ist ein Leben. Deine Lebenspunkte bleiben von Level zu Level.",
+  spotsEachLevel:
+    "Jeder Punkt auf deinen Flügeldecken ist ein Leben. Du startest jedes Level mit allen.",
   spotsOwned: (spots, most) => `Deine Lebenspunkte: ${String(spots)} von ${String(most)}`,
   stepsOf: (has, all) => `Stufe ${String(has)} von ${String(all)}.`,
   buyOffer: (name, text, pollen) => `${name}: ${text} Kaufen für ${String(pollen)} Pollen`,

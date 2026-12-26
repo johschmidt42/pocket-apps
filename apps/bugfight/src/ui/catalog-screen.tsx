@@ -1,7 +1,13 @@
 import { useState } from "react";
 import { NEW_PROGRESS } from "../content/campaign.ts";
-import { stepsOfSpecial, stepsOfUpgrade, stepsOfWay } from "../content/catalog.ts";
+import {
+  stepsOfSpecial,
+  stepsOfUpgrade,
+  stepsOfWay,
+  type CatalogStep,
+} from "../content/catalog.ts";
 import { FORKS, WAY_PRICE } from "../content/forks.ts";
+import { hasAllSpots, priceIn, type Difficulty } from "../content/difficulties.ts";
 import { PAINT_PRICE } from "../content/seven-colors.ts";
 import { PLAYER } from "../content/tuning.ts";
 import {
@@ -30,14 +36,20 @@ const PAGES = ["weapon", "special", "talisman"] as const;
  */
 export function CatalogScreen({
   progress,
+  difficulty,
   onBack,
 }: {
   progress: CampaignProgress;
+  /** The difficulty changes the prices. */
+  difficulty: Difficulty;
   onBack: () => void;
 }) {
   const texts = useTexts();
   const [page, setPage] = useState<(typeof PAGES)[number]>("weapon");
 
+  const costs = (price: number) => priceIn(difficulty, price);
+  const withPrices = (steps: CatalogStep[]) =>
+    steps.map((step) => ({ ...step, price: costs(step.price) }));
   /** What an upgrade gives with this number of steps, without other things of Seven. */
   const valueOf = (name: UpgradeName, steps: number): string =>
     upgradeValue(texts, NEW_PROGRESS, name, { ...NEW_PROGRESS.upgrades, [name]: steps });
@@ -45,7 +57,7 @@ export function CatalogScreen({
     id: name,
     name: texts.itemNames[name],
     text: texts.itemTexts[name],
-    steps: stepsOfUpgrade(name),
+    steps: withPrices(stepsOfUpgrade(name)),
     values: UPGRADES[name].prices.map((_, index) => valueOf(name, index + 1)),
     has: progress.upgrades[name],
   });
@@ -60,12 +72,12 @@ export function CatalogScreen({
     ...FORKS.map((fork) => ({
       id: fork.id,
       title: texts.weaponPartNames[fork.id],
-      rule: texts.catalogFork(WAY_PRICE),
+      rule: texts.catalogFork(costs(WAY_PRICE)),
       rows: fork.ways.map((way) => ({
         id: way,
         name: texts.itemNames[way],
         text: texts.itemTexts[way],
-        steps: stepsOfWay(way, progress.ways),
+        steps: withPrices(stepsOfWay(way, progress.ways)),
         values: texts.wayValues[way],
         has: stepsHad(progress, way),
       })),
@@ -85,7 +97,7 @@ export function CatalogScreen({
             {SPECIAL_ICONS[name]}
           </svg>
         ),
-        steps: stepsOfSpecial(name, progress.specials.owned),
+        steps: withPrices(stepsOfSpecial(name, progress.specials.owned)),
         values: stepValues(texts, name) ?? [],
         has: stepsHad(progress, name),
       })),
@@ -104,9 +116,15 @@ export function CatalogScreen({
       />
       {page === "weapon" && <CatalogTable groups={weapon} />}
       {page === "special" && <CatalogTable groups={special} />}
-      {page === "talisman" && <CatalogTalismans progress={progress} />}
+      {page === "talisman" && <CatalogTalismans progress={progress} difficulty={difficulty} />}
       <p className="text-[1.05cqw] text-[#e6d2ad]">
-        {texts.catalogSpots(spotPrice(LEAST_SPOTS), spotPrice(PLAYER.spots - 1), PAINT_PRICE)}
+        {hasAllSpots(difficulty)
+          ? texts.catalogPaint(costs(PAINT_PRICE))
+          : texts.catalogSpots(
+              spotPrice(LEAST_SPOTS),
+              spotPrice(PLAYER.spots - 1),
+              costs(PAINT_PRICE),
+            )}
       </p>
     </MenuScreen>
   );

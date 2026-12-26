@@ -27,6 +27,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
   const onBack = vi.fn();
   render(
     <CampaignScreen
+      spots={7}
       progress={{ ...NEW_PROGRESS, cleared: ["first-wings"], pollen: 42, spots: 7 }}
       level={levelOf("toolbox")}
       sevenColor="red"
@@ -74,6 +75,7 @@ it("shows the won levels and the next level, the chosen level, and the pollen of
 it("shows how much pollen of the chosen level Seven has, of all that it gives with both bonuses", () => {
   render(
     <CampaignScreen
+      spots={7}
       progress={{ ...progressBefore("toolbox"), pollen: 16, earned: { "first-wings": 16 } }}
       level={levelOf("first-wings")}
       sevenColor="red"
@@ -94,6 +96,7 @@ it("shows how much pollen of the chosen level Seven has, of all that it gives wi
 it("shows the companion of Seven behind him on the map", () => {
   render(
     <CampaignScreen
+      spots={7}
       progress={{ ...progressBefore("toolbox"), gifts: ["butterfly"] }}
       level={levelOf("first-wings")}
       sevenColor="red"
@@ -119,6 +122,7 @@ it("shows an old save game with gaps: the levels keep their numbers, and the fog
   ];
   render(
     <CampaignScreen
+      spots={7}
       progress={{ ...progressBefore("fork-workshop"), cleared }}
       level={levelOf("fork-workshop")}
       sevenColor="red"
@@ -145,6 +149,7 @@ it("shows an old save game with gaps: the levels keep their numbers, and the fog
 it("keeps the shadow of the end boss on the map until the player can play it, also when it is the next one in the fog", () => {
   render(
     <CampaignScreen
+      spots={7}
       progress={progressBefore("workshop")}
       level={levelOf("workshop")}
       sevenColor="red"
@@ -164,6 +169,7 @@ it("keeps the shadow of the end boss on the map until the player can play it, al
 it("says that the part is complete after its last level, and has no button that starts a level", () => {
   render(
     <CampaignScreen
+      spots={7}
       progress={{ ...NEW_PROGRESS, cleared: [...LEVEL_IDS], pollen: 0, spots: 7 }}
       level={null}
       sevenColor="yellow"
@@ -193,6 +199,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
   };
   const { rerender } = render(
     <CampaignScreen
+      spots={7}
       progress={progress}
       level={levelOf("fork-workshop")}
       sevenColor="red"
@@ -216,6 +223,7 @@ it("shows one part at a time; the arrows at its sides go to the part before or a
   expect(onLevel).toHaveBeenCalledWith("rain");
   rerender(
     <CampaignScreen
+      spots={7}
       progress={progress}
       level={levelOf("rain")}
       sevenColor="red"
@@ -241,6 +249,7 @@ it("skips the tutorial with a button, until the player won all its levels", asyn
   const onSkipTutorial = vi.fn();
   const map = (id: "toolbox" | "fork-workshop", shown: string) => (
     <CampaignScreen
+      spots={7}
       progress={progressBefore(id)}
       level={levelOf(shown)}
       sevenColor="red"
@@ -263,6 +272,7 @@ it("skips the tutorial with a button, until the player won all its levels", asyn
 it("says that a level is a boss fight", () => {
   render(
     <CampaignScreen
+      spots={7}
       progress={{
         ...NEW_PROGRESS,
         cleared: ["first-wings", "toolbox", "rain", "workshop"],
@@ -287,6 +297,7 @@ it("does not open a visited workshop again, but other won levels", async () => {
   const onLevel = vi.fn();
   render(
     <CampaignScreen
+      spots={7}
       progress={progressBefore("mini-boss")}
       level={levelOf("mini-boss")}
       sevenColor="red"
@@ -309,7 +320,8 @@ it("asks before a won level starts again, with the spots that Seven has", async 
   const onCancelReplay = vi.fn();
   render(
     <CampaignScreen
-      progress={{ ...progressBefore("rain"), spots: 3 }}
+      spots={3}
+      progress={progressBefore("rain")}
       level={levelOf("first-wings")}
       sevenColor="red"
       onLevel={vi.fn()}
@@ -341,6 +353,7 @@ it("marks a won level with a check, one with all its pollen with a golden check,
   };
   render(
     <CampaignScreen
+      spots={7}
       progress={progress}
       level={levelOf("storerooms")}
       sevenColor="red"
@@ -377,6 +390,7 @@ it("shows the talismans of Seven and the button of his gear on each map after th
   const onGear = vi.fn();
   const view = (progress: CampaignProgress, level: CampaignLevel | null) => (
     <CampaignScreen
+      spots={7}
       progress={progress}
       level={level}
       sevenColor="red"
@@ -412,6 +426,7 @@ it("shows the buttons of the gamepad at the arrows and at Back, but not at the g
   render(
     <DeviceContext value="gamepad">
       <CampaignScreen
+        spots={7}
         progress={progressBefore("dragonfly-workshop")}
         level={levelOf("reeds")}
         sevenColor="red"
@@ -439,6 +454,7 @@ it("shows the buttons of the gamepad at the arrows and at Back, but not at the g
 it("tells that someone is waiting in a workshop with a gift, and not what the gift is", () => {
   render(
     <CampaignScreen
+      spots={7}
       progress={progressBefore("drum-workshop")}
       level={levelOf("drum-workshop")}
       sevenColor="red"
@@ -459,6 +475,7 @@ it("offers no choice at the fork of the drum to a player who has a drum from an 
   const before = progressBefore("field-workshop");
   render(
     <CampaignScreen
+      spots={7}
       progress={{ ...before, ways: { ...before.ways, refill: 2 } }}
       level={levelOf("field-workshop")}
       sevenColor="red"

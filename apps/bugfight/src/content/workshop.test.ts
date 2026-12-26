@@ -176,6 +176,26 @@ describe("the offers of a workshop", () => {
     ]);
   });
 
+  it("cost half on easy, and the spots are not for sale there", () => {
+    const poor = progressWith({ pollen: 60, spots: 3 });
+    const price = UPGRADES.magazine.prices[0]!;
+    const offer = offersIn(EARLY, poor, "easy").find(({ item }) => item === "magazine");
+    const half = Math.ceil(price / 2);
+    expect(offer?.state).toEqual({ kind: "price", price: half, missing: Math.max(half - 60, 0) });
+    expect(offersIn(SPOTS, poor, "easy")).toEqual([
+      { item: "spot", steps: null, state: { kind: "all" } },
+    ]);
+    expect(progressAfterBuy(SPOTS, poor, "spot", "easy")).toBe(poor);
+    const rich = progressWith({ pollen: price });
+    expect(progressAfterBuy(EARLY, rich, "magazine", "easy").pollen).toBe(price - half);
+  });
+
+  it("sell a spot that counts also after a change from hard with only one spot left", () => {
+    const left = progressWith({ pollen: 15, spots: 1 });
+    expect(progressAfterBuy(SPOTS, left, "spot", "normal")).toMatchObject({ spots: 4, pollen: 0 });
+    expect(progressAfterBuy(SPOTS, left, "spot", "hard")).toMatchObject({ spots: 2, pollen: 0 });
+  });
+
   it("have the ways of a fork only after the choice at it", () => {
     expect(stateOf(EARLY, NEW_PROGRESS, "pierce")).toBeUndefined();
     const split = progressWith({ ways: { split: 1 }, forks: { ...NO_FORKS, core: "split" } });

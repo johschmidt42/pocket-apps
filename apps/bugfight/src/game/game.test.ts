@@ -463,7 +463,7 @@ describe("the log of the play", () => {
     game.buy("spot");
     const text = game.playLog() ?? "";
     expect(text).toMatch(
-      /^START rain: fire power 1, starts with 5 spots \| has pollen 60, spots 5/,
+      /^START rain \(normal\): fire power 1, starts with 5 spots \| has pollen 60, spots 5/,
     );
     expect(text).toContain("WON after");
     // A workshop is not a game: only what the player buys there is in the log.
@@ -1876,6 +1876,33 @@ describe("the campaign", () => {
     expect(game.info().progress.spots).toBe(4);
   });
 
+  it.each(["levels", "journey"] as const)(
+    "starts a boss again after a death with the 7 spots that Seven had before (%s)",
+    async (flow) => {
+      const { game, state } = setup({}, { ...progressBefore("bullet-ant"), spots: 7 });
+      game.setFlow(flow);
+      game.openCampaign();
+      expect(game.info().level?.id).toBe("bullet-ant");
+      game.start();
+      await untilTick(state, 5);
+      expect(state().player.spots).toBe(7);
+      state().player.spots = 0;
+      state().over = "lost";
+      await until(
+        () => {
+          expect(game.info().screen).toBe("lost");
+        },
+        { timeout: 10000 },
+      );
+      expect(game.info().progress.spots).toBe(7);
+      game.again();
+      await until(() => {
+        expect(state().over).toBeNull();
+      });
+      expect(state().player.spots).toBe(7);
+    },
+  );
+
   it("starts each level with at least 3 spots, also after a death", async () => {
     const { game, state } = setup(
       {},
@@ -1896,6 +1923,35 @@ describe("the campaign", () => {
     game.again();
     await untilTick(state, 1);
     expect(state().player.spots).toBe(LEAST_SPOTS);
+  });
+
+  it("starts a level on hard only with the spots that are left", async () => {
+    const { game, state } = setup(
+      {},
+      { ...NEW_PROGRESS, cleared: ["first-wings", "toolbox"], spots: 1 },
+    );
+    game.setDifficulty("hard");
+    game.openCampaign();
+    game.start();
+    await untilTick(state, 1);
+    expect(state().player.spots).toBe(1);
+    expect(state().round).toMatchObject({ drops: 1 });
+  });
+
+  it("starts a level on easy with all spots, more drops, and no question before a won level", async () => {
+    const { game, state } = setup(
+      {},
+      { ...NEW_PROGRESS, cleared: ["first-wings", "toolbox", "rain"], spots: 1 },
+    );
+    game.setDifficulty("easy");
+    game.openCampaign();
+    // He cannot lose spots for the next level: there is nothing to ask.
+    game.chooseLevel("rain");
+    game.start();
+    expect(game.info()).toMatchObject({ screen: "playing", replayAsked: false });
+    await untilTick(state, 1);
+    expect(state().player.spots).toBe(7);
+    expect(state().round.drops).toBe(2);
   });
 
   it("sells spots in the workshop, for pollen, up to all of them", async () => {

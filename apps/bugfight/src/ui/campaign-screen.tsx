@@ -99,6 +99,7 @@ const SMALL = "text-[1.4cqw] font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.8)]";
  */
 export function CampaignScreen({
   progress,
+  spots,
   level,
   sevenColor,
   onLevel,
@@ -110,6 +111,8 @@ export function CampaignScreen({
   onBack,
 }: {
   progress: CampaignProgress;
+  /** The spots with which Seven starts a level now. */
+  spots: number;
   /** The chosen level. Null after the last level. */
   level: CampaignLevel | null;
   sevenColor: SevenColor;
@@ -209,12 +212,7 @@ export function CampaignScreen({
             (replayAsked ? (
               // The boss of a map can lie under the question: a dark ground keeps it readable.
               <div className="-m-[1cqw] rounded-[1cqw] bg-[rgb(8_14_10/0.8)] p-[1cqw]">
-                <ReplayQuestion
-                  spots={progress.spots}
-                  side="right"
-                  onYes={onStart}
-                  onNo={onCancelReplay}
-                />
+                <ReplayQuestion spots={spots} side="right" onYes={onStart} onNo={onCancelReplay} />
               </div>
             ) : (
               <ActionButton
