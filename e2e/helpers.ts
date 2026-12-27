@@ -17,9 +17,16 @@ export function releaseUrl(fileName: string): string {
 /**
  * Test with two additions:
  * - It blocks all network requests to other servers. The apps must not need them.
+ * - `context` has no gamepads. Else a controller at this computer plays along while someone uses it.
  * - `pageErrors` collects page errors, console errors and blocked network requests.
  */
 export const test = base.extend<{ pageErrors: string[] }>({
+  context: async ({ context }, provide) => {
+    await context.addInitScript(() => {
+      navigator.getGamepads = () => [];
+    });
+    await provide(context);
+  },
   pageErrors: async ({ page, context }, provide) => {
     const errors: string[] = [];
     const origin = new URL(RELEASE_URL).origin;
