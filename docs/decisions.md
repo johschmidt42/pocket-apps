@@ -3,6 +3,11 @@
 Short records of why we chose a tool or a pattern. Newest first.
 Read the related entry before you change a decision. Add an entry for each new decision.
 
+## 2026-12-27: Shared parts for a game stay, but no app uses them today (core, ui)
+
+- **Context:** A game was a part of this repository. It is not here anymore. Some shared parts were only for it.
+- **Decision:** These parts stay, because they are small, have tests and a later app can use them: `@pocket-apps/core/language`, `"installedHeader": false` with `showsAppOnly()`, `folderPrompt: "app"` and `Slider` in `packages/ui`.
+
 ## 2026-12-22: Code of an app that a job runs in Node.js (core, einkaeufe)
 
 - **Context:** The private repository `automations` has jobs on GitHub that add data to an app without the app, for example the receipts from mails to `einkaeufe`. An AI writes the new entry. The job had its own copy of the data shape, so each new schema version needed a change in both repositories.
@@ -18,6 +23,24 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Decision:** An own SVG (`apps/einkaeufe/src/timeline.tsx`), as in `zeitstrahl`. Transparent buttons of `packages/ui` in `<foreignObject>` elements are above the drawing. Thus each click target is a real button with a name, and it works with the keyboard.
 - **Limit:** On a narrow phone, these buttons are less than 32 px wide, because 12 months share the width. They are as high as the timeline. The select box "Monat" and the list of the purchases do the same with large targets.
 - **Rejected:** Recharts: its marks are no buttons, so they do not work with the keyboard or a screen reader.
+
+## 2026-12-21: A slider with a name in packages/ui (ui)
+
+- **Context:** The settings of a game had five buttons for each volume (Off, 25 %, 50 %, 75 %, 100 %). The user wanted a slider. The shadcn component `slider` gives its knob no name: a screen reader says only "slider", and a test cannot find it by its label.
+- **Decision:** `Slider` in `@pocket-apps/ui/slider` (own code, `packages/ui/src/slider.tsx`). It uses the slider of `radix-ui`, as shadcn does, and it has the look of the shadcn slider. It takes one number, a `label` for the knob and an optional `valueText` (for example "70 %"). The arrow keys, Page Up, Page Down, Home and End move it. An app changes its look with `className` and the `data-slot` names of its parts.
+- **Rejected:** The shadcn `slider` as vendor code: we do not change vendor code, and the knob needs the name. A native `<input type="range">`: its look needs CSS for each browser engine, and the apps style only with Tailwind classes.
+
+## 2026-12-19: An installed game shows only the game (core, vite-config)
+
+- **Context:** The user installed a game on the iPad. The header and the storage line stood above the game. The user found them annoying in a game, and wanted a button that closes the game.
+- **Decision:** An app can set `"installedHeader": false` in `pocketApp`. Its installed window then shows no header and no storage line, and it is always dark. In the browser, nothing changes: the header has the way back to the launcher there.
+- **Decision:** The app offers the rest itself. For example, the title has a button that closes the game and a button for a new version, and the settings have the version and the storage. An update never shows while the user plays.
+- **Decision:** A failed save, a conflict, an expired login and a broken file still show above the game: else the user loses progress without a message. The message about a failed save stays until a save works. Before, it came and went with each new try, in all apps.
+- **Decision:** The build writes a small script at the start of `<head>`. It marks the window (`data-window="app-only"`) and makes it dark before the large app file is loaded. The mark stays the same in the full screen: there, the browser gives the display mode `fullscreen`, not `standalone`. The script comes after the meta tag of the version, because the search for an update reads the file only up to the first script.
+- **Limit:** iPadOS shows the bar with the clock also in an installed app. Only the full screen of the browser hides it, and it needs a click.
+- **Limit:** An iPad probably reads the color of this bar only when the user installs the app. After a change, install the app again.
+- **Limit:** A page can close its window only if the system allows it. If the game is still there a moment after a click on "Exit", a hint shows how to close it.
+- **Rejected:** No header in all installed apps: the other apps need the theme switch, the AI settings and the state of the save. The display mode `fullscreen` in the manifest: iPadOS does not support it.
 
 ## 2026-12-16: The AI settings in the header of each AI app
 
@@ -59,17 +82,21 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Limit:** The pages of the well-known workouts (Fran, Murph) have tips for strategy and scaling. Most Hero pages have only the workout and the story of the hero.
 - **Limit:** crossfit.com stopped automatic requests before (see "The usual duration of a workout"). We do not know yet if `web_fetch` can read the pages. Test this with a real key before the AI chat uses the links.
 
-## 2026-12-14: ESLint in three parts
+## 2026-12-14: ESLint in parts
 
+- **Context:** `pnpm lint` stopped with "heap out of memory" again, at the limit of 8 GB (see "More memory for ESLint", 2026-11-17). The type-aware rules keep the TypeScript programs of all apps in memory until ESLint ends.
+- **Decision:** The script `lint` in `package.json` runs ESLint two times, one after the other: for all apps, and for the rest of the repository. Each run frees its memory at its end. The rules and the checked files do not change. The limit stays at 8 GB.
 - **Rejected:** A higher limit only. The memory grows with each app, and the GitHub runners have 16 GB. The option `--concurrency` of ESLint: each thread loads the programs again.
-- **Limit:** When the part "all other apps" gets too large, split it into two parts.
+- **Limit:** When the part "all apps" gets too large, split it into two parts.
+- **Measured 2026-12-15, with 16 apps:** "all apps" passes with a heap of 5 GB, not with 4 GB: each app has its own TypeScript program. The rest passes with 2 GB. Measure again with `NODE_OPTIONS=--max-old-space-size=<MB> pnpm lint:apps`.
 
 ## 2026-12-14: The unit tests run in parts in the CI
 
-- **Decision:** Three runners work at the same time. Each one runs a third of the test files (`pnpm coverage:part --shard=1/3`) and uploads its report. A last job joins the reports and the coverage (`pnpm coverage:merge`).
+- **Context:** `CI - Test` hit its limit of 10 minutes two times on 2026-12-14. One runner has few cores and is about ten times slower than the computer of the project owner.
+- **Decision:** Five runners work at the same time. Each one runs a part of the test files (`pnpm coverage:part --shard=1/5`) and uploads its report. A last job joins the reports and the coverage (`pnpm coverage:merge`).
 - **Decision:** One part alone cannot reach the thresholds of the coverage. Thus `vitest.config.ts` checks them only without `--shard`: in `pnpm coverage` on a computer, and in the last job for all tests together. The thresholds did not change.
-- **Rejected:** A higher time limit: the next chapter would hit it again, and each release would wait longer.
-- **Consequence:** If the parts get too slow, change the number of the parts in `ci-test.yml`. One test file runs on one runner: split a file that takes minutes.
+- **Rejected:** A higher time limit: the tests grow, and each release would wait longer.
+- **Consequence:** If the parts get too slow, change the number of the parts in `ci-test.yml`. One test file runs on one runner: split a file that takes minutes. Vitest gives each part the same number of files, by a hash of their paths, not by their time: thus the parts are not equal.
 
 ## 2026-12-14: The usual duration of a workout (trainingsbuch)
 
@@ -93,6 +120,7 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Decision:** A reload within 10 s after a download gets the new copy at once: the page reloads right after it found a new version. A second download of a file does not join an older one, because that one can hang. It goes past the HTTP cache: with `no-cache`, Chrome waits 20 s for the first request.
 - **Decision:** The worker loads a file with its address (`fetch(request.url)`), not with the request of the page. In a test with a stopped worker, a download with the request of the page ended together with that request, before the copy was saved (22 of 24 starts). The page hid the error, because its question for the newest version loads the file again. But a broken copy then stayed broken. With the address, all 72 starts saved the new copy.
 - **Decision:** Before the app reloads itself, it waits until a new service worker is active. In a test with Chromium, a reload during the change of the worker never ended. A new worker still takes over at once (`skipWaiting`). Without that, it waits until the user closed all pages of the site, and on a phone this can take weeks.
+- **Decision:** A data file can now be newer than the app more often: one device converts the file, and another device starts from its old copy. Then the app loads the new version by itself. It does this also for a value that it does not know, because some changes come without a migration. It does this once per app, version and browser session, so it cannot loop. The launcher works without its file, so it does not wait: there the user clicks "Update". If there is no newer version, the error shows as before.
 - **Decision:** An old version never overwrites a file of a newer version, also not with "Meine Version speichern" after a conflict. Before, this button could write the old shape over the new one.
 - **Decision:** While the app loads its data, it shows a bar and what it does: "Daten aus Dropbox werden geladen …", "Daten werden für die neue Version angepasst …" or "Neue Version wird geladen …". The bar has no percent: the app waits for an answer, not for a transfer. After 8 s, it offers a new try, because a request to a cloud storage has no time limit. After a migration, a note says for 8 s that the app converted the data.
 - **Consequence:** After an update, the first start shows the old version until the user clicks "Update". After a broken release, one more start is necessary than before.
@@ -251,6 +279,14 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Limit:** Two open windows of the same recipe (for example a browser tab and the installed app) do not see the checks of each other until a reload. The last tap wins. This is rare, so the hook does not listen to the `storage` event.
 - **Rejected:** The checks in the data file (the user does not want them synced, and each tap would write to Dropbox). The checks only in the memory of the page (Android often closes an app in the background, for example when the user switches to a timer: the checks would be lost while the user cooks). `sessionStorage` (an installed app that Android closed starts with an empty session).
 
+## 2026-12-04: Images in Tailwind classes
+
+- **Context:** The user wanted the menus of a game to look like real wood. A wood texture is an image, and the apps style only with Tailwind classes: no CSS files, no inline style.
+- **Decision:** An image goes into a Tailwind class as an arbitrary value with its path from the root of the app, for example `bg-[url(/src/ui/wood/board.webp)]`. The build of Vite finds the path in the CSS that Tailwind makes and puts the image into the app file as a data URL. The class must be a full, fixed string, as all classes.
+- **Decision:** The image is the background of the element itself, also under its border (`bg-origin-border`). A layer behind the content (`before:`) was smaller than the element by two border widths. A color that mixes with the image mixes only with it (`[background-blend-mode:overlay,normal]`), not with the color of the shadcn variant under it.
+- **Decision:** Use only images with a free license, for example CC0. Write each source and its license into a README next to the files. Keep the files small: 512 pixels as WebP, about 15 to 50 KB.
+- **Rejected:** A texture from SVG filters (it looked synthetic).
+
 ## 2026-12-03: The service worker waits at most 3 s for the web server (vite-config)
 
 - **Context:** On a Pixel, the installed Trainingsbuch sometimes showed only its start screen after a long pause. A second start worked. The worker waited for the web server without a time limit, also when it had a copy. After a long pause, the connection of a phone can hang. Also, `trainingsbuch.html` is the largest app file (2.2 MB, 580 KB compressed): on a slow 4G network, it needed 3 to 4 s to the first picture, the small apps about 1.2 s.
@@ -266,6 +302,20 @@ Read the related entry before you change a decision. Add an entry for each new d
 - **Decision:** The sandbag has the option `along`: it lies from front to back, and the hands hold it at its middle. The bear hug keeps the bag across the chest.
 - **Rejected:** A second piece of equipment for the bag on the floor (two drawings of one bag, and a switch between them). Fixed spots in the world, as for a box (the bag moves between the repetitions).
 - **Consequence:** trainingsbuch 6.3 with Single-Unders and Sandbag over Shoulder. The data file does not change.
+
+## 2026-12-02: A game saves in the data folder, but plays without it (core)
+
+- **Context:** A normal stateful app shows "Wo sollen deine Daten liegen?" before its content. A game must start at once. The optional folder of the launcher (`folderOptional`) shows a card above the app: it makes the field of a game smaller until the person picks a storage.
+- **Decision:** A game uses `folderOptional: true` with the option `folderPrompt: "app"`. Without a picked storage, the store shows no card: the game shows a row in its settings with a button, and the button calls `chooseFolder()` of `useDataFile()`. It opens the dialog "Speicherort wählen" of the store. Without a folder, the game plays and saves nothing. When the browser lost the access to a picked folder, the card still shows: the person chose to save.
+- **Rejected:** The card above the field (the field gets smaller). A folder that the game needs before it starts (a game must start at once). `localStorage` (the rules of the repository).
+
+## 2026-11-29: English and German in one app (core)
+
+- **Context:** The user wants a game in English and German, with a switch in the menu and English as the default. Until now, all UI text was German (`AGENTS.md`). The rule "never use `localStorage`" stops an app from remembering the choice itself.
+- **Decision:** An app can offer English too. Its texts are in one file with one object per language. The type of the German object is the type of the English object, so TypeScript finds a missing text. A text with a number is a function. The components read the texts from a React context (`useTexts()`). A component alone, as in a unit test, gets the default language.
+- **Decision:** `@pocket-apps/core/language` keeps the choice in `localStorage`, as `app-shell/theme.ts` keeps the theme. It is a convenience: without storage, the app starts in its default language. One key for all apps (`pocket-apps-language`): a later app with English gets the same choice.
+- **Decision:** The area of the app gets the attribute `lang` of the language, so that a screen reader speaks the text correctly. The page stays `<html lang="de">`: the header (`AppHeader`), the launcher and the manifest stay German.
+- **Rejected:** An i18n library such as i18next or react-intl (a dependency for about 60 texts in two languages, and no type check of missing texts without more setup). A data file for the choice (the game has no data file, and it would need a folder only for the language). The language of the browser as the default (the user asked for English). The language in the address (an installed app always starts at its own address).
 
 ## 2026-11-27: Ask before the back gesture ends a timer (workout-timer)
 
