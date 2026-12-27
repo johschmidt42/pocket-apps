@@ -98,7 +98,9 @@ test.describe("auszuege in Chrome and Edge", () => {
 
     await page.goBack();
     await expect(page.getByRole("heading", { name: "Übersicht" })).toBeVisible();
-    await expect(page.getByRole("list", { name: "Konten" })).toContainText("200,00");
+    await expect(page.getByRole("list", { name: "Konten" })).toContainText(
+      "1 Auszug bis 31.01.2024",
+    );
     expect(pageErrors).toEqual([]);
   });
 });

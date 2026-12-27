@@ -1,4 +1,3 @@
-import { formatEuro } from "@pocket-apps/core/euro";
 import { NameDialog } from "@pocket-apps/core/name-dialog";
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
@@ -14,7 +13,7 @@ import { BookingResults } from "./booking-results.tsx";
 import { accountColor } from "./colors.ts";
 import { FlowChart } from "./flow-chart.tsx";
 import { FlowTiles } from "./flow-tiles.tsx";
-import { countText, formatDay, formatPeriod, KIND_LABELS } from "./format.ts";
+import { countText, formatPeriod, KIND_LABELS } from "./format.ts";
 import { useDataFile, type Account } from "./schema.ts";
 import { StatementList } from "./statement-list.tsx";
 import { accountState, balancePoints, flowOf, flowPoints } from "./statements.ts";
@@ -26,7 +25,7 @@ export type AccountPageProps = {
   onOpen: (statementId: string) => void;
 };
 
-/** One account: what came in and went out (a depot: its value), a search in all bookings, and its statements. */
+/** One account: what came in and went out (a depot: its value over the years), a search in all bookings, and its statements. */
 export function AccountPage({ account, onBack, onAdd, onOpen }: AccountPageProps) {
   const { data, update } = useDataFile();
   const [renaming, setRenaming] = useState(false);
@@ -77,30 +76,15 @@ export function AccountPage({ account, onBack, onAdd, onOpen }: AccountPageProps
         <CardContent className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-auto text-sm text-muted-foreground">
-              {depot
-                ? latest && `Depotwert am ${formatDay(latest.to)}`
-                : oldest &&
-                  latest &&
-                  formatPeriod({ from: oldest.from ?? oldest.to, to: latest.to })}
+              {oldest && latest && formatPeriod({ from: oldest.from ?? oldest.to, to: latest.to })}
             </span>
             <Badge variant="secondary">{countText(statements.length, "Auszug", "Auszüge")}</Badge>
             {gaps.length > 0 && (
               <Badge variant="outline">{countText(gaps.length, "Lücke", "Lücken")}</Badge>
             )}
           </div>
-          {depot && (
-            <>
-              <span className="text-4xl font-semibold tracking-tight tabular-nums">
-                {formatEuro(latest?.closingCents ?? 0)}
-              </span>
-              {points.length > 1 && (
-                <BalanceChart
-                  points={points}
-                  color={accountColor(index).stroke}
-                  label="Depotwert"
-                />
-              )}
-            </>
+          {depot && points.length > 1 && (
+            <BalanceChart points={points} color={accountColor(index).stroke} label="Depotwert" />
           )}
           {!depot && hasBookings && (
             <>

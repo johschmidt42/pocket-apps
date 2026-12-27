@@ -40,7 +40,7 @@ function isWholeMonth(from: string, to: string): boolean {
  * "04.01. – 02.02.2024", "30.12.2023 – 31.01.2024", or one day for a statement without a start.
  */
 export function formatPeriod({ from, to }: { from: string | null; to: string }): string {
-  if (from === null) return formatDay(to);
+  if (from === null || from === to) return formatDay(to);
   if (isWholeMonth(from, to)) return formatMonth(to);
   const start = from.slice(0, 4) === to.slice(0, 4) ? formatDay(from).slice(0, 6) : formatDay(from);
   return `${start} – ${formatDay(to)}`;

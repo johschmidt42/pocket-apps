@@ -57,14 +57,13 @@ describe("the main page", () => {
     expect(screen.getByRole("heading", { name: "Noch keine Auszüge" })).toBeInTheDocument();
   });
 
-  it("shows the accounts and the depots with their newest balance", async () => {
+  it("shows the accounts and the depots without amounts", async () => {
     await openApp();
-    expect(mainText()).toContain("Zusammen4.210,00 €");
-    expect(mainText()).toContain("Konten3.005,00 €");
+    expect(mainText()).not.toContain("€");
     const accounts = within(screen.getByRole("list", { name: "Konten" }));
-    expect(accounts.getByRole("button")).toHaveTextContent(/Stand 31\.03\.2024 · 2 Auszüge1 Lücke/);
+    expect(accounts.getByRole("button")).toHaveTextContent(/2 Auszüge bis 31\.03\.20241 Lücke/);
     const depots = within(screen.getByRole("list", { name: "Depots" }));
-    expect(depots.getByRole("button")).toHaveTextContent(/ING.*1\.205,00/);
+    expect(depots.getByRole("button")).toHaveTextContent(/ING.*1 Auszug bis 31\.12\.2023/);
   });
 });
 
@@ -160,6 +159,7 @@ describe("a statement", () => {
     const { user } = await openApp();
     await user.click(screen.getByRole("button", { name: /ING/ }));
     expect(screen.queryByLabelText("Buchungen suchen")).not.toBeInTheDocument();
+    expect(mainText()).toContain("31.12.20231 Auszug");
     await user.click(screen.getByRole("button", { name: /31\.12\.2023/ }));
     expect(mainText()).toContain("10 Anteile zu 100,50 €");
     expect(mainText()).toContain("Beispiel AG1 Anteil");

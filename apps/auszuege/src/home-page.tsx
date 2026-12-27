@@ -1,8 +1,6 @@
-import { formatEuro } from "@pocket-apps/core/euro";
 import { Badge } from "@pocket-apps/ui/components/badge";
 import { Button } from "@pocket-apps/ui/components/button";
-import { Card, CardContent } from "@pocket-apps/ui/components/card";
-import { FileStack, Plus, TriangleAlert } from "lucide-react";
+import { ChevronRight, FileStack, Plus, TriangleAlert } from "lucide-react";
 import { AccountBadge } from "./account-badge.tsx";
 import { isDepot, shortNumber } from "./accounts.ts";
 import { countText, formatDay } from "./format.ts";
@@ -13,10 +11,7 @@ export type HomePageProps = { onAdd: () => void; onOpen: (accountId: string) => 
 
 type Row = AccountState & { index: number };
 
-const sumOf = (rows: readonly Row[]) =>
-  rows.reduce((sum, { latest }) => sum + (latest?.closingCents ?? 0), 0);
-
-/** The main page: all accounts and depots with their newest balance. */
+/** The main page: all accounts and depots with the number of their statements. No amounts: a statement is never up to date. */
 export function HomePage({ onAdd, onOpen }: HomePageProps) {
   const { data } = useDataFile();
   const rows = data.accounts.map((account, index) => ({ ...accountState(data, account), index }));
@@ -52,34 +47,6 @@ export function HomePage({ onAdd, onOpen }: HomePageProps) {
         <h2 className="text-2xl font-semibold">Übersicht</h2>
         {addButton}
       </div>
-      <Card>
-        <CardContent className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <div className="flex flex-col">
-            <span className="text-sm text-muted-foreground">Zusammen</span>
-            <span className="text-4xl font-semibold tracking-tight tabular-nums">
-              {formatEuro(sumOf(rows))}
-            </span>
-            <span className="mt-1 text-sm text-muted-foreground">
-              Laut dem neuesten Auszug von jedem Konto
-            </span>
-          </div>
-          {accounts.length > 0 && depots.length > 0 && (
-            <dl className="flex gap-8">
-              {[
-                { label: "Konten", rows: accounts },
-                { label: "Depots", rows: depots },
-              ].map((group) => (
-                <div key={group.label} className="flex flex-col">
-                  <dt className="text-sm text-muted-foreground">{group.label}</dt>
-                  <dd className="text-lg font-semibold tabular-nums">
-                    {formatEuro(sumOf(group.rows))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </CardContent>
-      </Card>
       {accounts.length > 0 && <AccountGroup title="Konten" rows={accounts} onOpen={onOpen} />}
       {depots.length > 0 && <AccountGroup title="Depots" rows={depots} onOpen={onOpen} />}
     </main>
@@ -103,28 +70,21 @@ function AccountGroup({
           <li key={account.id} className="min-w-0">
             <Button
               variant="outline"
-              className="h-auto w-full flex-col items-stretch gap-4 rounded-3xl bg-card p-4 text-left font-normal whitespace-normal"
+              className="h-full w-full justify-start gap-3 rounded-3xl bg-card p-4 text-left font-normal whitespace-normal"
               onClick={() => {
                 onOpen(account.id);
               }}
             >
-              <span className="flex min-w-0 items-center gap-3">
-                <AccountBadge kind={account.kind} index={index} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-semibold wrap-anywhere">{account.bank}</span>
-                  <span className="text-sm wrap-anywhere text-muted-foreground">
-                    {account.name}{" "}
-                    <span className="whitespace-nowrap">{shortNumber(account.number)}</span>
-                  </span>
+              <AccountBadge kind={account.kind} index={index} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-semibold wrap-anywhere">{account.bank}</span>
+                <span className="text-sm wrap-anywhere text-muted-foreground">
+                  {account.name}{" "}
+                  <span className="whitespace-nowrap">{shortNumber(account.number)}</span>
                 </span>
-              </span>
-              <span className="flex flex-col gap-1">
-                <span className="text-2xl font-semibold tracking-tight tabular-nums">
-                  {formatEuro(latest?.closingCents ?? 0)}
-                </span>
-                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                  {latest && `Stand ${formatDay(latest.to)} · `}
+                <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                   {countText(statements.length, "Auszug", "Auszüge")}
+                  {latest && ` bis ${formatDay(latest.to)}`}
                   {gaps.length > 0 && (
                     <Badge variant="outline">
                       <TriangleAlert aria-hidden="true" />
@@ -133,6 +93,7 @@ function AccountGroup({
                   )}
                 </span>
               </span>
+              <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
             </Button>
           </li>
         ))}
