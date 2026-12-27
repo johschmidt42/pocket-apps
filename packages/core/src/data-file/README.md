@@ -12,9 +12,9 @@ All names come from `@pocket-apps/core/data-file`. The test helpers come from `@
 4. Components inside call `useDataFile()`. It returns `{ data, update, hasFolder, files, chooseFolder, save }`.
    - `update((data) => newData)` changes the data. Then the store saves it.
    - `files` reads, writes and removes the extra files of the app in its app folder: `files.read(name)`, `files.write(name, blob)` and `files.remove(name)`.
-   - `save` is how far the save is: "saved", "pending", "saving", "failed" or "conflict" (`null` without a folder). The status line shows it. A game in the full screen covers the status line: game shows it in its field too.
+   - `save` is how far the save is: "saved", "pending", "saving", "failed" or "conflict" (`null` without a folder). The status line shows it. A game in the full screen covers the status line: it shows the save in its field too.
    - `chooseFolder()` opens the dialog "Speicherort wählen". An app with `folderPrompt: "app"` offers the storage with it (see "Optional folder").
-   - In a normal stateful app, `hasFolder` is always `true` and `files` is never `null`. Only the launcher and game use `folderOptional`, see below.
+   - In a normal stateful app, `hasFolder` is always `true` and `files` is never `null`. Only the launcher uses `folderOptional`, see below.
 
 ### Extra files
 
@@ -120,7 +120,7 @@ For example Google Drive:
 - The button "Speicherort wechseln" in the status line ("Wechseln" on a phone) opens the dialog "Speicherort wählen" with the same choice. It works only when all changes are saved. After the change, the app loads the file of the new storage. The new storage is then the storage of all apps. Other open tabs keep the old storage until they load again. A pick of a local folder forgets the logins of all cloud storages. A pick of a cloud storage keeps the earlier choice until the login works. Then the logins of the other cloud storages go away.
 - An installed app with `"installedHeader": false` (a game) shows the status line only on a problem: a failed save or a conflict. The app offers the change of the storage itself, with `chooseFolder()`.
 
-## Optional folder (the launcher and game)
+## Optional folder (the launcher)
 
 `createDataFileStore(schema, { app, folderOptional: true })` makes the folder optional. A normal stateful app does not use it.
 
@@ -128,7 +128,7 @@ For example Google Drive:
 - Without a folder, `useDataFile()` gives `initial()` as `data`, and `update` does nothing. `hasFolder` is `false`. Hide the actions that change data.
 - If the file is broken (for example not JSON), the app shows the error above its content and works as without a folder.
 - With a folder, the store works as in a normal stateful app. `hasFolder` is `true`.
-- `folderPrompt: "app"` (game): no card while the person has picked no storage yet. The app offers the storage itself, for example in its menu: `chooseFolder()` of `useDataFile()` opens the dialog "Speicherort wählen". The card still shows when the browser lost the access to a picked folder. `chooseFolder()` also works with a folder: it opens the same dialog to change the storage. See "A game saves in the data folder, but plays without it" in `docs/decisions.md`.
+- `folderPrompt: "app"` (for a game; no app uses it today): no card while the person has picked no storage yet. The app offers the storage itself, for example in its menu: `chooseFolder()` of `useDataFile()` opens the dialog "Speicherort wählen". The card still shows when the browser lost the access to a picked folder. `chooseFolder()` also works with a folder: it opens the same dialog to change the storage. See "A game saves in the data folder, but plays without it" in `docs/decisions.md`.
 
 ## How a migration runs
 

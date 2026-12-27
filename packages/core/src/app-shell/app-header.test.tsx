@@ -37,12 +37,12 @@ describe("AppHeader", () => {
   it("shows only the heading for screen readers in a window with only the app", () => {
     document.documentElement.dataset.window = "app-only";
     render(
-      <AppHeader app={testAppInfo({ title: "Game" })}>
+      <AppHeader app={testAppInfo({ title: "Spiel" })}>
         <button type="button">KI einrichten</button>
       </AppHeader>,
     );
 
-    expect(screen.getByRole("heading", { level: 1, name: "Game" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Spiel" })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toHaveClass("sr-only");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();

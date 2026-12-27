@@ -29,7 +29,7 @@ Most apps use no online services. An app that needs an external API declares thi
 ## Language
 
 - UI text is German. Set `<html lang="de">`.
-- Exception: an app can also offer English, as `game` does. Put all texts of the app into one file with one object per language (see `apps/game/src/ui/texts.ts`). Show a switch for the language in the app. `@pocket-apps/core/language` keeps the choice in the browser. Give the area of the app the attribute `lang` of the language. The header (`AppHeader`) and the launcher stay German.
+- Exception: an app can also offer English. Put all texts of the app into one file with one object per language. Show a switch for the language in the app. `@pocket-apps/core/language` keeps the choice in the browser. Give the area of the app the attribute `lang` of the language. The header (`AppHeader`) and the launcher stay German.
 - Code, comments and docs are English.
 - Four names are the same lowercase word, without a scope: the folder name, the package name, the `app` field in `schema.ts` and the app file name. Example: `apps/pflanzen`, `"name": "pflanzen"`, `app: "pflanzen"`, `release/pflanzen.html`.
 
@@ -161,7 +161,7 @@ Each app declares its info in its `package.json`:
 - A stateful app gets the header from `DataFileProvider`. Pass `{ app: __POCKET_APP__ }` to `createDataFileStore()`.
 - `main.tsx` contains only `mountApp(App)` from `@pocket-apps/core/app-shell`. `mountApp` loads the styles, applies the saved theme, looks for a new version and renders the app.
 - Light mode is the default. The theme switch must work in every app.
-- A game can set `"installedHeader": false`. Then the installed app shows only the game, and it is always dark. `showsAppOnly()` from `@pocket-apps/core/app-shell` is true there. The app must then offer itself what the header had: the update (`useNewVersion()`, `reloadPage()`), the change of the storage (`chooseFolder()`), the version and, in an app with AI, the AI settings. A problem with the data file still shows above the app. In the browser, nothing changes. See `apps/game/src/ui/title-screen.tsx`.
+- A game can set `"installedHeader": false`. Then the installed app shows only the game, and it is always dark. `showsAppOnly()` from `@pocket-apps/core/app-shell` is true there. The app must then offer itself what the header had: the update (`useNewVersion()`, `reloadPage()`), the change of the storage (`chooseFolder()`), the version and, in an app with AI, the AI settings. A problem with the data file still shows above the app. In the browser, nothing changes. No app uses this today.
 
 ### Back link
 
@@ -412,7 +412,7 @@ To check: `gh run list --workflow "CD - Release" --limit 3`. To publish again, r
 
 First, find the command for the check:
 
-- **The change is only in one app** (`apps/<app>/`, `e2e/<app>.spec.ts` and its text in the docs): run `pnpm check:app <app>`. Do not run `pnpm check` or `pnpm check:all`: they also test all other apps, and `game` alone has most of the tests. If the change is in two or three apps, run the command once for each app.
+- **The change is only in one app** (`apps/<app>/`, `e2e/<app>.spec.ts` and its text in the docs): run `pnpm check:app <app>`. Do not run `pnpm check` or `pnpm check:all`: they also test all other apps. If the change is in two or three apps, run the command once for each app.
 - **The change is in shared code** (`packages/`, `launcher/`, `scripts/`, the dependencies or a config file of the repository): run `pnpm check:all`. Such a change can break each app.
 - While you work, run only the tests that you need, for example `pnpm vitest run apps/<app>`.
 

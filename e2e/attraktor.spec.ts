@@ -44,8 +44,8 @@ test.describe("attraktor", () => {
 
     // Full screen: the picture fills the window, a button leads back.
     await page.getByRole("button", { name: "Vollbild", exact: true }).click();
-    // The full screen draws the picture again at the size of the window. In software, while the tests of game
-    // draw at the same time, this took more than 5 seconds on a CI computer.
+    // The full screen draws the picture again at the size of the window. In software, this can
+    // take more than 5 seconds on a CI computer.
     await expect(page.getByRole("button", { name: "Vollbild beenden" })).toBeVisible({
       timeout: 20_000,
     });

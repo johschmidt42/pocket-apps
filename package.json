@@ -9,9 +9,8 @@
   "scripts": {
     "build": "pnpm --recursive --filter \"./apps/*\" --filter ./launcher build && node scripts/build-release.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p e2e/tsconfig.json && pnpm --recursive typecheck",
-    "lint": "export NODE_OPTIONS=--max-old-space-size=8192 && pnpm lint:game && pnpm lint:apps && pnpm lint:rest",
-    "lint:game": "eslint apps/game",
-    "lint:apps": "eslint apps --ignore-pattern 'apps/game/**'",
+    "lint": "export NODE_OPTIONS=--max-old-space-size=8192 && pnpm lint:apps && pnpm lint:rest",
+    "lint:apps": "eslint apps",
     "lint:rest": "eslint . --ignore-pattern 'apps/**'",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
