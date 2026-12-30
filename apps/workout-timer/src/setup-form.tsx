@@ -7,10 +7,12 @@ import { ModePicker } from "./mode-picker.tsx";
 import { NumberStepper } from "./number-stepper.tsx";
 import {
   INTERVAL_UNITS,
+  type IntervalField,
   parseSettings,
   type Settings,
   type SettingsField,
   switchIntervalUnit,
+  UNIT_FIELDS,
 } from "./settings.ts";
 import { buildTimeline, describeTimer, formatClock, type TimerConfig, workoutMs } from "./timer.ts";
 
@@ -29,18 +31,32 @@ const MINUTES = { unit: "min", unitName: "in Minuten", min: 1, max: 180, step: 1
 const SECONDS = { unit: "s", unitName: "in Sekunden", min: 1, max: 3600 };
 const ROUNDS = { unit: "", unitName: "", min: 1, max: 100, step: 1 };
 
+/** An interval in minutes or in seconds. */
+function intervalStepper(settings: Settings, field: IntervalField, label: string): StepperSpec {
+  return settings[UNIT_FIELDS[field]] === "min"
+    ? { field, label, ...MINUTES, max: 60 }
+    : { field, label, ...SECONDS, step: 1 };
+}
+
 /** The settings of the selected mode. The limits are the same as in `parseSettings()`. */
 function steppersFor(settings: Settings): StepperSpec[] {
   switch (settings.mode) {
-    case "for-time":
-      return [{ field: "capMinutes", label: "Time Cap", ...MINUTES, optional: true }];
+    case "for-time": {
+      const steppers: StepperSpec[] = [
+        { field: "capMinutes", label: "Time Cap", ...MINUTES, optional: true },
+        { ...intervalStepper(settings, "restInterval", "Pause"), optional: true },
+      ];
+      // Only a timer with a rest needs the number of rounds.
+      if (settings.restInterval !== "") {
+        steppers.push({ field: "restRounds", label: "Runden", ...ROUNDS, min: 2 });
+      }
+      return steppers;
+    }
     case "amrap":
       return [{ field: "amrapMinutes", label: "Dauer", ...MINUTES }];
     case "emom":
       return [
-        settings.emomUnit === "min"
-          ? { field: "emomInterval", label: "Intervall", ...MINUTES, max: 60 }
-          : { field: "emomInterval", label: "Intervall", ...SECONDS, step: 15 },
+        intervalStepper(settings, "emomInterval", "Intervall"),
         { field: "emomRounds", label: "Runden", ...ROUNDS },
       ];
     case "tabata":
@@ -75,6 +91,14 @@ export function SetupForm({
   const result = parseSettings(settings);
   const errors = result.ok ? {} : result.errors;
 
+  const unitSwitch = (field: SettingsField) => {
+    // Without a rest, there is no unit to choose.
+    if (field !== "emomInterval" && (field !== "restInterval" || settings[field] === "")) {
+      return null;
+    }
+    return <IntervalUnitSwitch field={field} settings={settings} onChange={onChange} />;
+  };
+
   const stepper = (spec: StepperSpec) => (
     <NumberStepper
       key={spec.field}
@@ -88,11 +112,7 @@ export function SetupForm({
       max={spec.max}
       optional={spec.optional ?? false}
       error={errors[spec.field] ?? null}
-      unitSwitch={
-        spec.field === "emomInterval" ? (
-          <IntervalUnitSwitch settings={settings} onChange={onChange} />
-        ) : null
-      }
+      unitSwitch={unitSwitch(spec.field)}
       onChange={(value) => {
         onChange({ ...settings, [spec.field]: value });
       }}
@@ -138,11 +158,13 @@ export function SetupForm({
   );
 }
 
-/** EMOM: the interval in minutes or in seconds. */
+/** The unit of an interval: minutes or seconds. */
 function IntervalUnitSwitch({
+  field,
   settings,
   onChange,
 }: {
+  field: IntervalField;
   settings: Settings;
   onChange: (settings: Settings) => void;
 }) {
@@ -152,11 +174,11 @@ function IntervalUnitSwitch({
       variant="outline"
       size="sm"
       spacing={0}
-      aria-label="Einheit des Intervalls"
-      value={settings.emomUnit}
+      aria-label={field === "emomInterval" ? "Einheit des Intervalls" : "Einheit der Pause"}
+      value={settings[UNIT_FIELDS[field]]}
       onValueChange={(value) => {
         // A click on the selected unit gives "": the unit stays.
-        if (isOneOf(INTERVAL_UNITS, value)) onChange(switchIntervalUnit(settings, value));
+        if (isOneOf(INTERVAL_UNITS, value)) onChange(switchIntervalUnit(settings, field, value));
       }}
     >
       <ToggleGroupItem
@@ -184,7 +206,8 @@ function Summary({ config }: { config: TimerConfig }) {
     timeline.endMs === null ? "∞" : formatClock(Math.round(workoutMs(timeline, Infinity) / 1000));
   const leadIn =
     config.leadInSeconds === 0 ? "ohne Vorlauf" : `${String(config.leadInSeconds)} s Vorlauf`;
-  const name = timeline.endMs === null ? "For Time · ohne Time Cap" : describeTimer(config);
+  const name =
+    timeline.endMs === null ? `${describeTimer(config)} · ohne Time Cap` : describeTimer(config);
   return (
     <div className="flex flex-col items-center gap-1 text-center">
       <p className="text-5xl font-bold tracking-tight tabular-nums">{big}</p>

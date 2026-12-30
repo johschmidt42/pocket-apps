@@ -25,6 +25,14 @@ async function setInput(user: ReturnType<typeof userEvent.setup>, label: string,
   if (value !== "") await user.type(screen.getByLabelText(label), value);
 }
 
+/** The buttons of the result wait for a moment after the end. */
+async function clickResultButton(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await waitFor(() => {
+    expect(screen.getByRole("button", { name })).toBeEnabled();
+  });
+  await user.click(screen.getByRole("button", { name }));
+}
+
 async function expectClock(text: string) {
   expect(await screen.findByText(text, { selector: "[role=timer]" })).toBeInTheDocument();
 }
@@ -97,12 +105,12 @@ describe("Workout Timer", () => {
     await user.click(screen.getByRole("radio", { name: "Sekunden" }));
     expect(screen.getByLabelText("Intervall in Sekunden")).toHaveValue("60");
     await user.click(screen.getByRole("button", { name: "Intervall erhöhen" }));
-    expect(screen.getByLabelText("Intervall in Sekunden")).toHaveValue("75");
-    expect(screen.getByText(/^EMOM 10 × 1:15/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Intervall in Sekunden")).toHaveValue("61");
+    expect(screen.getByText(/^EMOM 10 × 1:01/)).toBeInTheDocument();
 
     // A click on the selected unit changes nothing.
     await user.click(screen.getByRole("radio", { name: "Sekunden" }));
-    expect(screen.getByLabelText("Intervall in Sekunden")).toHaveValue("75");
+    expect(screen.getByLabelText("Intervall in Sekunden")).toHaveValue("61");
 
     await user.click(screen.getByRole("radio", { name: "Minuten" }));
     expect(screen.getByLabelText("Intervall in Minuten")).toHaveValue("1");
@@ -159,6 +167,19 @@ describe("Workout Timer", () => {
     expect(screen.getByText("2")).toBeInTheDocument();
   });
 
+  it("keeps the result after a double tap on Fertig", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Start" }));
+
+    await user.click(screen.getByRole("button", { name: "Fertig" }));
+
+    // On a phone, the buttons of the result can be where "Fertig" was.
+    expect(screen.getByRole("button", { name: "Nochmal" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Neuer Timer" })).toBeDisabled();
+    await clickResultButton(user, "Neuer Timer");
+    expect(screen.getByRole("button", { name: "Start" })).toBeInTheDocument();
+  });
+
   it("keeps the mode after a click on the selected tile", async () => {
     const { user } = setup();
 
@@ -194,6 +215,121 @@ describe("Workout Timer", () => {
 
     expect(await screen.findByRole("heading", { name: "Time Cap" })).toBeInTheDocument();
     expect(screen.getByText("1:00")).toBeInTheDocument();
+  });
+
+  describe("For Time with a rest between the rounds", () => {
+    /** Two rounds with a rest of one minute. */
+    async function startRounds(cap = "") {
+      const app = setup();
+      await setInput(app.user, "Time Cap in Minuten", cap);
+      await app.user.click(screen.getByRole("button", { name: "Pause erhöhen" }));
+      await setInput(app.user, "Runden", "2");
+      await app.user.click(screen.getByRole("button", { name: "Start" }));
+      return app;
+    }
+
+    it("offers the rounds and the unit only with a rest", async () => {
+      const { user } = setup();
+      expect(screen.queryByLabelText("Runden")).not.toBeInTheDocument();
+      expect(screen.queryByRole("radio", { name: "Sekunden" })).not.toBeInTheDocument();
+
+      await setInput(user, "Pause in Minuten", "3");
+
+      expect(screen.getByLabelText("Runden")).toHaveValue("5");
+      expect(screen.getByText(/^For Time · 5 Runden · 3:00 Pause/)).toBeInTheDocument();
+      await user.click(screen.getByRole("radio", { name: "Sekunden" }));
+      expect(screen.getByLabelText("Pause in Sekunden")).toHaveValue("180");
+      await user.click(screen.getByRole("button", { name: "Pause erhöhen" }));
+      expect(screen.getByLabelText("Pause in Sekunden")).toHaveValue("181");
+    });
+
+    it("rests after a round, starts the next one and shows all times at the end", async () => {
+      const { clock, sound, user } = await startRounds();
+      expect(screen.getByRole("button", { name: "Runde fertig" })).toBeDisabled();
+
+      clock.time = LEAD_IN_MS + 65_000;
+      await expectClock("1:05");
+      expect(screen.getByText("Rundenzeit 1:05")).toBeInTheDocument();
+      expect(screen.getByText("Runde 1 von 2")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Runde fertig" }));
+
+      expect(screen.getByRole("heading", { name: "Pause" })).toBeInTheDocument();
+      expect(screen.getByRole("timer")).toHaveTextContent("1:00");
+      expect(screen.getByRole("button", { name: "Runde fertig" })).toBeDisabled();
+      clock.time += 20_000;
+      await expectClock("0:40");
+      expect(screen.getByText("Rundenzeit 1:05")).toBeInTheDocument();
+      expect(sound.play).toHaveBeenLastCalledWith("rest");
+
+      // The clock includes the rest: this is the result of the workout.
+      clock.time = LEAD_IN_MS + 135_000;
+      await expectClock("2:15");
+      expect(sound.play).toHaveBeenLastCalledWith("work");
+      expect(screen.getByText("Rundenzeit 0:10")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Fertig" }));
+
+      expect(screen.getByRole("heading", { name: "Geschafft!" })).toBeInTheDocument();
+      expect(screen.getByText("2:15")).toBeInTheDocument();
+      expect(screen.getByText("2 von 2")).toBeInTheDocument();
+      expect(screen.getByRole("row", { name: "1 1:05 1:05" })).toBeInTheDocument();
+      expect(screen.getByRole("row", { name: "2 0:10 1:15" })).toBeInTheDocument();
+    });
+
+    it("continues the round after a tap by mistake", async () => {
+      const { clock, user } = await startRounds();
+      clock.time = LEAD_IN_MS + 30_000;
+      await expectClock("0:30");
+      await user.click(screen.getByRole("button", { name: "Runde fertig" }));
+      clock.time += 5000;
+
+      await user.click(screen.getByRole("button", { name: "Runde fortsetzen" }));
+
+      expect(screen.getByRole("heading", { name: "Los!" })).toBeInTheDocument();
+      expect(screen.getByRole("timer")).toHaveTextContent("0:35");
+      expect(screen.queryByRole("button", { name: "Runde fortsetzen" })).not.toBeInTheDocument();
+    });
+
+    it("ends early in the rest", async () => {
+      const { clock, user } = await startRounds();
+      clock.time = LEAD_IN_MS + 30_000;
+      await expectClock("0:30");
+      await user.click(screen.getByRole("button", { name: "Runde fertig" }));
+
+      await user.click(screen.getByRole("button", { name: "Beenden" }));
+
+      expect(screen.getByRole("heading", { name: "Beendet" })).toBeInTheDocument();
+      expect(screen.getByText("1 von 2")).toBeInTheDocument();
+    });
+
+    it("stops at the time cap", async () => {
+      const { clock, user } = await startRounds("2");
+      clock.time = LEAD_IN_MS + 30_000;
+      await expectClock("0:30");
+      expect(screen.getByText("Rundenzeit 0:30 · noch 1:30")).toBeInTheDocument();
+      await user.click(screen.getByRole("button", { name: "Runde fertig" }));
+
+      clock.time = LEAD_IN_MS + 121_000;
+
+      expect(await screen.findByRole("heading", { name: "Time Cap" })).toBeInTheDocument();
+      expect(screen.getByText("2:00")).toBeInTheDocument();
+      expect(screen.getByText("1 von 2")).toBeInTheDocument();
+    });
+
+    it("leaves no extra step in the browser history after the last round", async () => {
+      window.history.replaceState({ before: true }, "");
+      const { clock, user } = await startRounds();
+      clock.time = LEAD_IN_MS + 10_000;
+      await expectClock("0:10");
+      await user.click(screen.getByRole("button", { name: "Runde fertig" }));
+      clock.time = LEAD_IN_MS + 80_000;
+      await expectClock("1:20");
+
+      await user.click(screen.getByRole("button", { name: "Fertig" }));
+
+      await waitFor(() => {
+        expect(window.history.state).toEqual({ before: true });
+      });
+    });
   });
 
   it("counts AMRAP down, shows the time since the start and does not count a pause", async () => {
@@ -250,11 +386,11 @@ describe("Workout Timer", () => {
     expect(screen.getByText("1 von 8")).toBeInTheDocument();
     expect(screen.getByText("0:25")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Nochmal" }));
+    await clickResultButton(user, "Nochmal");
     expect(screen.getByRole("heading", { name: "Gleich geht’s los" })).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Beenden" }));
-    await user.click(screen.getByRole("button", { name: "Neuer Timer" }));
+    await clickResultButton(user, "Neuer Timer");
     expect(screen.getByRole("radio", { name: /^Tabata/ })).toHaveAttribute("aria-checked", "true");
   });
 
@@ -344,7 +480,7 @@ describe("Workout Timer", () => {
       await user.click(screen.getByRole("button", { name: "Start" }));
       await user.click(screen.getByRole("button", { name: "Beenden" }));
 
-      await user.click(screen.getByRole("button", { name: "Nochmal" }));
+      await clickResultButton(user, "Nochmal");
 
       await waitFor(() => {
         expect(window.history.state).toEqual({ workoutTimerGuard: true });

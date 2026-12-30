@@ -50,7 +50,7 @@ export function App({ clock = systemClock, sound }: { clock?: Clock; sound?: Sou
   // Sync with the clock: a timer that ticks while the workout runs.
   useEffect(() => {
     if (run.status !== "running") return;
-    const timeline = buildTimeline(run.config);
+    const timeline = buildTimeline(run.config, run.roundEnds);
     const timer = setInterval(() => {
       const time = clock();
       const elapsed = elapsedAt(run, time);
@@ -75,6 +75,20 @@ export function App({ clock = systemClock, sound }: { clock?: Clock; sound?: Sou
     armBackGuard();
   };
 
+  /** For Time with rests: the rest starts. After the last round, the timer ends. */
+  const endRound = () => {
+    const time = clock();
+    // The rest tone is at this time: the next tick must find it.
+    lastElapsed.current = elapsedAt(run, time) - 1;
+    setNow(time);
+    const action = { type: "end-round", now: time } as const;
+    dispatch(action);
+    if (runReducer(run, action).status === "finished") {
+      setAsking(false);
+      disarmBackGuard();
+    }
+  };
+
   const content = () => {
     switch (run.status) {
       case "setup":
@@ -87,6 +101,7 @@ export function App({ clock = systemClock, sound }: { clock?: Clock; sound?: Sou
             elapsed={elapsedAt(run, now)}
             paused={run.status === "paused"}
             rounds={run.rounds}
+            roundEnds={run.roundEnds}
             muted={muted}
             onPause={() => {
               dispatch({ type: "pause", now: clock() });
@@ -102,6 +117,12 @@ export function App({ clock = systemClock, sound }: { clock?: Clock; sound?: Sou
             onCountRound={(change) => {
               dispatch({ type: "count-round", change });
             }}
+            onEndRound={endRound}
+            onReopenRound={() => {
+              const time = clock();
+              setNow(time);
+              dispatch({ type: "reopen-round", now: time });
+            }}
             onToggleMute={() => {
               setMuted(!muted);
             }}
@@ -113,6 +134,7 @@ export function App({ clock = systemClock, sound }: { clock?: Clock; sound?: Sou
             config={run.config}
             elapsed={run.elapsed}
             rounds={run.rounds}
+            roundEnds={run.roundEnds}
             onAgain={() => {
               start(run.config);
             }}

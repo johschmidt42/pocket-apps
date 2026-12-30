@@ -7,6 +7,8 @@ import {
   formatClock,
   lastCue,
   positionAt,
+  roundSplits,
+  type TimerConfig,
   workoutMs,
 } from "./timer.ts";
 
@@ -98,6 +100,103 @@ describe("buildTimeline without a lead-in", () => {
   });
 });
 
+describe("For Time with rests", () => {
+  const config: TimerConfig = {
+    leadInSeconds: 10,
+    mode: "for-time-rests",
+    rounds: 3,
+    restSeconds: 60,
+    capSeconds: null,
+  };
+  const shape = (timeline: ReturnType<typeof buildTimeline>) =>
+    timeline.segments.map(({ kind, startMs, durationMs, round }) => [
+      kind,
+      startMs,
+      durationMs,
+      round,
+    ]);
+
+  it("leaves the round open that the user did not end", () => {
+    expect(shape(buildTimeline(config))).toEqual([
+      ["lead-in", 0, LEAD_IN_MS, null],
+      ["work", LEAD_IN_MS, null, 1],
+    ]);
+  });
+
+  it("adds a rest and the next round after the end of a round", () => {
+    const timeline = buildTimeline(config, [100_000]);
+
+    expect(shape(timeline)).toEqual([
+      ["lead-in", 0, LEAD_IN_MS, null],
+      ["work", LEAD_IN_MS, 90_000, 1],
+      ["rest", 100_000, 60_000, 1],
+      ["work", 160_000, null, 2],
+    ]);
+    expect(timeline.rounds).toBe(3);
+    expect(timeline.endMs).toBeNull();
+  });
+
+  it("has no rest after the last round", () => {
+    const timeline = buildTimeline(config, [100_000, 200_000, 300_000]);
+
+    expect(timeline.segments.at(-1)).toEqual({
+      kind: "work",
+      startMs: 260_000,
+      durationMs: 40_000,
+      round: 3,
+    });
+  });
+
+  it("ends a round and a rest at the time cap", () => {
+    const capped = { ...config, capSeconds: 120 };
+
+    expect(shape(buildTimeline(capped)).at(-1)).toEqual(["work", LEAD_IN_MS, 120_000, 1]);
+    expect(shape(buildTimeline(capped, [60_000])).at(-1)).toEqual(["work", 120_000, 10_000, 2]);
+    const inRest = buildTimeline(capped, [100_000]);
+    expect(shape(inRest).at(-1)).toEqual(["rest", 100_000, 30_000, 1]);
+    expect(inRest.endMs).toBe(LEAD_IN_MS + 120_000);
+  });
+
+  it("plays the tones of the rest and of the next round", () => {
+    const timeline = buildTimeline(config, [100_000]);
+
+    expect(lastCue(timeline, 99_999, 100_050)).toBe("rest");
+    expect(lastCue(timeline, 156_950, 157_050)).toBe("count");
+    expect(lastCue(timeline, 159_950, 160_050)).toBe("work");
+  });
+
+  it("gives the times of the rounds without the rests", () => {
+    // A real workout: Barbara Ann, 5 rounds with a rest of 3 minutes. Result: 47:46.
+    const ends = [378, 994, 1628, 2234, 2866].map((seconds) => LEAD_IN_MS + seconds * 1000);
+    const timeline = buildTimeline({ ...config, rounds: 5, restSeconds: 180 }, ends);
+
+    expect(roundSplits(timeline, ends).map((split) => formatClock(split.totalSeconds))).toEqual([
+      "6:18",
+      "13:34",
+      "21:08",
+      "28:14",
+      "35:46",
+    ]);
+  });
+
+  it("gives whole seconds that add up", () => {
+    const ends = [LEAD_IN_MS + 10_600, LEAD_IN_MS + 81_200];
+
+    expect(roundSplits(buildTimeline(config, ends), ends)).toEqual([
+      { round: 1, seconds: 10, totalSeconds: 10 },
+      { round: 2, seconds: 11, totalSeconds: 21 },
+    ]);
+    expect(roundSplits(buildTimeline(config), [])).toEqual([]);
+  });
+
+  it("has a name with the rounds, the rest and the time cap", () => {
+    expect(describeTimer(config)).toBe("For Time · 3 Runden · 1:00 Pause");
+    expect(describeTimer({ ...config, capSeconds: 600 })).toBe(
+      "For Time · 3 Runden · 1:00 Pause · Time Cap 10:00",
+    );
+  });
+});
+
 describe("positionAt", () => {
   const tabata = buildTimeline({
     leadInSeconds: 10,
@@ -186,38 +285,50 @@ describe("countsRounds", () => {
 });
 
 describe("completedRounds", () => {
-  const tabata = buildTimeline({
+  const tabata: TimerConfig = {
     leadInSeconds: 10,
     mode: "tabata",
     workSeconds: 20,
     restSeconds: 10,
     rounds: 2,
-  });
-  const emom = buildTimeline({ leadInSeconds: 10, mode: "emom", intervalSeconds: 60, rounds: 3 });
+  };
+  const emom: TimerConfig = { leadInSeconds: 10, mode: "emom", intervalSeconds: 60, rounds: 3 };
 
   it("counts no round during the lead-in", () => {
-    expect(completedRounds(tabata, 5000)).toBe(0);
+    expect(completedRounds(tabata, [], 5000)).toBe(0);
   });
 
   it("does not count the round that still runs", () => {
-    expect(completedRounds(tabata, LEAD_IN_MS + 5000)).toBe(0);
-    expect(completedRounds(emom, LEAD_IN_MS + 65_000)).toBe(1);
+    expect(completedRounds(tabata, [], LEAD_IN_MS + 5000)).toBe(0);
+    expect(completedRounds(emom, [], LEAD_IN_MS + 65_000)).toBe(1);
   });
 
   it("counts a Tabata round after its work, in the rest", () => {
-    expect(completedRounds(tabata, LEAD_IN_MS + 25_000)).toBe(1);
+    expect(completedRounds(tabata, [], LEAD_IN_MS + 25_000)).toBe(1);
   });
 
   it("counts all rounds at the end", () => {
-    expect(completedRounds(tabata, 999_999)).toBe(2);
-    expect(completedRounds(emom, LEAD_IN_MS + 180_000)).toBe(3);
+    expect(completedRounds(tabata, [], 999_999)).toBe(2);
+    expect(completedRounds(emom, [], LEAD_IN_MS + 180_000)).toBe(3);
+  });
+
+  it("counts only the rounds that the user ended, also at the time cap", () => {
+    const config: TimerConfig = {
+      leadInSeconds: 10,
+      mode: "for-time-rests",
+      rounds: 5,
+      restSeconds: 60,
+      capSeconds: 300,
+    };
+
+    expect(completedRounds(config, [60_000], 999_999)).toBe(1);
   });
 
   it("is 0 for modes without fixed rounds", () => {
-    const amrap = buildTimeline({ leadInSeconds: 10, mode: "amrap", seconds: 60 });
+    const amrap: TimerConfig = { leadInSeconds: 10, mode: "amrap", seconds: 60 };
 
-    expect(completedRounds(amrap, LEAD_IN_MS + 30_000)).toBe(0);
-    expect(completedRounds(amrap, LEAD_IN_MS + 90_000)).toBe(0);
+    expect(completedRounds(amrap, [], LEAD_IN_MS + 30_000)).toBe(0);
+    expect(completedRounds(amrap, [], LEAD_IN_MS + 90_000)).toBe(0);
   });
 });
 

@@ -16,6 +16,31 @@ describe("parseSettings", () => {
     });
   });
 
+  it("reads For Time with a rest between the rounds", () => {
+    const settings = { ...DEFAULT_SETTINGS, restInterval: "3" };
+    expect(parseSettings(settings)).toEqual({
+      ok: true,
+      config: {
+        leadInSeconds: 10,
+        mode: "for-time-rests",
+        rounds: 5,
+        restSeconds: 180,
+        capSeconds: null,
+      },
+    });
+    expect(
+      parseSettings({ ...settings, restUnit: "s", restInterval: "90", capMinutes: "60" }),
+    ).toMatchObject({ config: { restSeconds: 90, capSeconds: 3600 } });
+  });
+
+  it("needs two rounds for a rest, but only with a rest", () => {
+    expect(parseSettings({ ...DEFAULT_SETTINGS, restInterval: "3", restRounds: "1" })).toEqual({
+      ok: false,
+      errors: { restRounds: "Bitte eine ganze Zahl von 2 bis 100." },
+    });
+    expect(parseSettings({ ...DEFAULT_SETTINGS, restRounds: "1" })).toMatchObject({ ok: true });
+  });
+
   it("reads AMRAP, EMOM and Tabata with the default values", () => {
     expect(parseSettings({ ...DEFAULT_SETTINGS, mode: "amrap" })).toEqual({
       ok: true,
@@ -82,32 +107,56 @@ describe("parseSettings", () => {
 
 describe("switchIntervalUnit", () => {
   it("converts minutes to seconds and back", () => {
-    const seconds = switchIntervalUnit({ ...DEFAULT_SETTINGS, emomInterval: "2" }, "s");
+    const seconds = switchIntervalUnit(
+      { ...DEFAULT_SETTINGS, emomInterval: "2" },
+      "emomInterval",
+      "s",
+    );
     expect(seconds).toMatchObject({ emomUnit: "s", emomInterval: "120" });
 
-    expect(switchIntervalUnit({ ...seconds, emomInterval: "90" }, "min")).toMatchObject({
+    expect(
+      switchIntervalUnit({ ...seconds, emomInterval: "90" }, "emomInterval", "min"),
+    ).toMatchObject({
       emomUnit: "min",
       emomInterval: "2",
     });
   });
 
+  it("converts the rest and leaves the EMOM interval as it is", () => {
+    expect(
+      switchIntervalUnit({ ...DEFAULT_SETTINGS, restInterval: "3" }, "restInterval", "s"),
+    ).toMatchObject({ restUnit: "s", restInterval: "180", emomUnit: "min", emomInterval: "1" });
+  });
+
   it("keeps the limits of the new unit", () => {
     expect(
-      switchIntervalUnit({ ...DEFAULT_SETTINGS, emomUnit: "s", emomInterval: "10" }, "min"),
+      switchIntervalUnit(
+        { ...DEFAULT_SETTINGS, emomUnit: "s", emomInterval: "10" },
+        "emomInterval",
+        "min",
+      ),
     ).toMatchObject({ emomInterval: "1" });
     expect(
-      switchIntervalUnit({ ...DEFAULT_SETTINGS, emomUnit: "s", emomInterval: "9999" }, "min"),
+      switchIntervalUnit(
+        { ...DEFAULT_SETTINGS, emomUnit: "s", emomInterval: "9999" },
+        "emomInterval",
+        "min",
+      ),
     ).toMatchObject({ emomInterval: "60" });
-    expect(switchIntervalUnit({ ...DEFAULT_SETTINGS, emomInterval: "99" }, "s")).toMatchObject({
+    expect(
+      switchIntervalUnit({ ...DEFAULT_SETTINGS, emomInterval: "99" }, "emomInterval", "s"),
+    ).toMatchObject({
       emomInterval: "3600",
     });
   });
 
   it("keeps an empty value, and does nothing for the same unit", () => {
-    expect(switchIntervalUnit({ ...DEFAULT_SETTINGS, emomInterval: "" }, "s")).toMatchObject({
+    expect(
+      switchIntervalUnit({ ...DEFAULT_SETTINGS, emomInterval: "" }, "emomInterval", "s"),
+    ).toMatchObject({
       emomUnit: "s",
       emomInterval: "",
     });
-    expect(switchIntervalUnit(DEFAULT_SETTINGS, "min")).toBe(DEFAULT_SETTINGS);
+    expect(switchIntervalUnit(DEFAULT_SETTINGS, "emomInterval", "min")).toBe(DEFAULT_SETTINGS);
   });
 });

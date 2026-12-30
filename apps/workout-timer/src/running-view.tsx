@@ -1,6 +1,7 @@
 import { Button } from "@pocket-apps/ui/components/button";
-import { Check, Pause, Play, Square, Volume2, VolumeX } from "lucide-react";
+import { Check, Pause, Play, Square, Undo2, Volume2, VolumeX } from "lucide-react";
 import type { ReactNode } from "react";
+import { clockText, ringFraction, secondClockText } from "./display.ts";
 import { ProgressRing, type RingPhase } from "./progress-ring.tsx";
 import { RoundCounter } from "./round-counter.tsx";
 import { MAX_DOTS, RoundDots } from "./round-dots.tsx";
@@ -9,9 +10,8 @@ import {
   completedRounds,
   countsRounds,
   describeTimer,
-  formatClock,
-  type Position,
   positionAt,
+  roundSplits,
   type Segment,
   type TimerConfig,
 } from "./timer.ts";
@@ -38,11 +38,14 @@ export function RunningView({
   elapsed,
   paused,
   rounds,
+  roundEnds,
   muted,
   onPause,
   onResume,
   onFinish,
   onCountRound,
+  onEndRound,
+  onReopenRound,
   onToggleMute,
 }: {
   config: TimerConfig;
@@ -50,21 +53,28 @@ export function RunningView({
   elapsed: number;
   paused: boolean;
   rounds: number;
+  /** The elapsed time at the end of each round (For Time with rests). */
+  roundEnds: readonly number[];
   muted: boolean;
   onPause: () => void;
   onResume: () => void;
   onFinish: () => void;
   onCountRound: (change: 1 | -1) => void;
+  onEndRound: () => void;
+  onReopenRound: () => void;
   onToggleMute: () => void;
 }) {
-  const timeline = buildTimeline(config);
+  const timeline = buildTimeline(config, roundEnds);
   const position = positionAt(timeline, elapsed);
   const { segment } = position;
   const phase: RingPhase = paused ? "paused" : segment.kind;
-  const clock = clockText(config, position);
-  const secondClock = secondClockText(config, position);
-  // For Time ends with "Fertig": it gets the large button in the middle.
-  const forTime = config.mode === "for-time";
+  const clock = clockText(config, timeline, position, elapsed);
+  const splits = roundSplits(timeline, roundEnds);
+  const secondClock = secondClockText(config, position, splits.at(-1)?.seconds ?? 0);
+  // The user ends For Time, or each of its rounds: this gets the large button in the middle.
+  const withRests = config.mode === "for-time-rests";
+  const forTime = config.mode === "for-time" || withRests;
+  const lastRound = !withRests || segment.round === config.rounds;
 
   return (
     <div className="flex flex-col gap-6">
@@ -72,7 +82,7 @@ export function RunningView({
         {describeTimer(config)}
       </p>
       <section aria-label="Timer" className={TINTS[phase]}>
-        <ProgressRing fraction={ringFraction(position)} phase={phase}>
+        <ProgressRing fraction={ringFraction(config, timeline, position, elapsed)} phase={phase}>
           <div aria-live="polite">
             <h2 className="flex items-center gap-2 text-sm font-semibold tracking-wider uppercase">
               <span aria-hidden="true" className={DOTS[phase]} />
@@ -97,7 +107,7 @@ export function RunningView({
         {timeline.rounds !== null && timeline.rounds <= MAX_DOTS && (
           <RoundDots
             rounds={timeline.rounds}
-            completed={completedRounds(timeline, elapsed)}
+            completed={completedRounds(config, roundEnds, elapsed)}
             current={segment.kind === "work" ? segment.round : null}
             phase={phase}
           />
@@ -105,6 +115,13 @@ export function RunningView({
       </section>
 
       {countsRounds(config) && <RoundCounter rounds={rounds} onCountRound={onCountRound} />}
+
+      {withRests && (
+        <Button type="button" variant="outline" className="h-10 self-center" onClick={onFinish}>
+          <Square aria-hidden="true" className="fill-current" />
+          Beenden
+        </Button>
+      )}
 
       <div className="flex items-start justify-center gap-6">
         {forTime ? (
@@ -115,7 +132,13 @@ export function RunningView({
           </ControlButton>
         )}
         {forTime ? (
-          <ControlButton label="Fertig" large onClick={onFinish}>
+          <ControlButton
+            label={lastRound ? "Fertig" : "Runde fertig"}
+            large
+            // No round runs in the lead-in and in the rest. Thus a double tap does no harm.
+            disabled={withRests && segment.kind !== "work"}
+            onClick={withRests ? onEndRound : onFinish}
+          >
             <Check aria-hidden="true" className="size-9" />
           </ControlButton>
         ) : (
@@ -125,6 +148,19 @@ export function RunningView({
           {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
         </ControlButton>
       </div>
+
+      {/* Below all other buttons: when it goes away, no button moves under the finger. */}
+      {withRests && segment.kind === "rest" && (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10 self-center"
+          onClick={onReopenRound}
+        >
+          <Undo2 aria-hidden="true" />
+          Runde fortsetzen
+        </Button>
+      )}
     </div>
   );
 }
@@ -156,11 +192,13 @@ function PauseButton({
 function ControlButton({
   label,
   large,
+  disabled = false,
   onClick,
   children,
 }: {
   label: string;
   large: boolean;
+  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
@@ -173,6 +211,7 @@ function ControlButton({
           variant={large ? "default" : "secondary"}
           className={large ? "size-20 rounded-full shadow-lg" : "size-14 rounded-full"}
           aria-label={label}
+          disabled={disabled}
           onClick={onClick}
         >
           {children}
@@ -196,44 +235,9 @@ function phaseLabel(config: TimerConfig, kind: Segment["kind"]): string {
   }
 }
 
-/** The lead-in shows the seconds left. For Time counts up, the other modes count down. */
-function clockText(config: TimerConfig, position: Position): string {
-  const { segment, inSegmentMs, leftMs } = position;
-  if (segment.kind === "lead-in") return String(Math.ceil((leftMs ?? 0) / 1000));
-  if (config.mode === "for-time" || leftMs === null) {
-    return formatClock(Math.floor(inSegmentMs / 1000));
-  }
-  return formatClock(Math.ceil(leftMs / 1000));
-}
-
-/**
- * The other time, small below the clock: For Time with a time cap shows the time left, AMRAP
- * shows the time since the start. `null` for the lead-in and for the other modes.
- */
-function secondClockText(config: TimerConfig, position: Position): string | null {
-  const { segment, inSegmentMs, leftMs } = position;
-  if (segment.kind === "lead-in") return null;
-  if (config.mode === "for-time" && leftMs !== null) {
-    return `noch ${formatClock(Math.ceil(leftMs / 1000))}`;
-  }
-  if (config.mode === "amrap") return `${formatClock(Math.floor(inSegmentMs / 1000))} vorbei`;
-  return null;
-}
-
 /** The lead-in number is huge. From one hour, "h:mm:ss" needs a smaller font for 320 px. */
 function clockClass(segment: Segment, clock: string): string {
   if (segment.kind === "lead-in") return "text-8xl font-bold tracking-tight tabular-nums";
   if (clock.length > 5) return "text-4xl font-bold tracking-tight tabular-nums sm:text-5xl";
   return "text-6xl font-bold tracking-tight tabular-nums sm:text-7xl";
-}
-
-/**
- * How full the ring is. For Time without a time cap has no end: the ring then goes round once
- * per minute, like the second hand of a clock.
- */
-function ringFraction(position: Position): number {
-  const { segment, inSegmentMs } = position;
-  if (position.done) return 1;
-  if (segment.durationMs === null) return (inSegmentMs % 60_000) / 60_000;
-  return inSegmentMs / segment.durationMs;
 }

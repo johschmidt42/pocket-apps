@@ -7,6 +7,9 @@ export type Mode = (typeof MODES)[number];
 /**
  * The settings of one timer:
  * - `for-time`: the clock counts up until the user taps "Fertig", or until the time cap.
+ * - `for-time-rests`: For Time with a rest after each round but the last. The user ends each
+ *   round, thus the timeline needs the ends of the rounds. The clock and the time cap include
+ *   the rests.
  * - `amrap`: the clock counts down from `seconds`.
  * - `emom`: a new round starts every `intervalSeconds`.
  * - `tabata`: rounds of work and rest. The last round has no rest.
@@ -19,6 +22,7 @@ export type TimerConfig = { leadInSeconds: number } & ModeConfig;
 /** The settings of the mode itself, without the lead-in. */
 export type ModeConfig =
   | { mode: "for-time"; capSeconds: number | null }
+  | { mode: "for-time-rests"; rounds: number; restSeconds: number; capSeconds: number | null }
   | { mode: "amrap"; seconds: number }
   | { mode: "emom"; intervalSeconds: number; rounds: number }
   | { mode: "tabata"; workSeconds: number; restSeconds: number; rounds: number };
@@ -40,13 +44,17 @@ export type Timeline = {
   segments: [Segment, ...Segment[]];
   /** The length of the lead-in. */
   leadInMs: number;
-  /** The number of rounds of EMOM and Tabata. `null` for the other modes. */
+  /** The number of rounds. `null` for the modes without fixed rounds. */
   rounds: number | null;
-  /** The end of the last segment. `null`: no end. */
+  /** The time at which the timer stops by itself. `null`: only the user stops it. */
   endMs: number | null;
 };
 
-export function buildTimeline(config: TimerConfig): Timeline {
+/**
+ * `roundEnds`: only for `for-time-rests`. The times at which the user ended the rounds, in their
+ * order. The round after them is open: it runs until the user ends it, or until the time cap.
+ */
+export function buildTimeline(config: TimerConfig, roundEnds: readonly number[] = []): Timeline {
   const leadInMs = config.leadInSeconds * 1000;
   const segments: Timeline["segments"] = [
     { kind: "lead-in", startMs: 0, durationMs: leadInMs, round: null },
@@ -66,6 +74,20 @@ export function buildTimeline(config: TimerConfig): Timeline {
         rounds: null,
         endMs: config.capSeconds === null ? null : startMs,
       };
+    case "for-time-rests": {
+      const endMs = config.capSeconds === null ? null : leadInMs + config.capSeconds * 1000;
+      for (const [index, roundEnd] of roundEnds.entries()) {
+        const round = index + 1;
+        add("work", roundEnd - startMs, round);
+        if (round === config.rounds) return { segments, leadInMs, rounds: config.rounds, endMs };
+        const restMs = config.restSeconds * 1000;
+        add("rest", endMs === null ? restMs : Math.min(restMs, endMs - startMs), round);
+      }
+      // The time cap can be in the last rest. Then no round follows.
+      if (endMs === null) add("work", null, roundEnds.length + 1);
+      else if (startMs < endMs) add("work", endMs - startMs, roundEnds.length + 1);
+      return { segments, leadInMs, rounds: config.rounds, endMs };
+    }
     case "amrap":
       add("work", config.seconds * 1000, null);
       return { segments, leadInMs, rounds: null, endMs: startMs };
@@ -120,11 +142,46 @@ export function countsRounds(config: TimerConfig): boolean {
   return config.mode === "for-time" || config.mode === "amrap";
 }
 
+/** One round of `for-time-rests` that the user ended, in seconds. */
+export type RoundSplit = {
+  round: number;
+  /** The time of this round. */
+  seconds: number;
+  /** The time of all rounds until the end of this one, without the rests. */
+  totalSeconds: number;
+};
+
 /**
- * The rounds of EMOM or Tabata that are complete at `elapsedMs`. A Tabata round is complete
- * after its work: the rest does not count. 0 for the other modes.
+ * The times of the ended rounds, without the rests. The times are whole seconds that add up: the
+ * sum of `seconds` is `totalSeconds` of the last round.
  */
-export function completedRounds(timeline: Timeline, elapsedMs: number): number {
+export function roundSplits(timeline: Timeline, roundEnds: readonly number[]): RoundSplit[] {
+  const splits: RoundSplit[] = [];
+  let totalMs = 0;
+  let totalSeconds = 0;
+  for (const segment of timeline.segments) {
+    if (segment.kind !== "work" || segment.round === null) continue;
+    if (segment.round > roundEnds.length) break;
+    totalMs += segment.durationMs ?? 0;
+    const before = totalSeconds;
+    totalSeconds = Math.floor(totalMs / 1000);
+    splits.push({ round: segment.round, seconds: totalSeconds - before, totalSeconds });
+  }
+  return splits;
+}
+
+/**
+ * The rounds that are complete at `elapsedMs`. With rests, For Time counts the rounds that the
+ * user ended (`roundEnds`). A Tabata round is complete after its work: the rest does not count.
+ * 0 for the modes without fixed rounds.
+ */
+export function completedRounds(
+  config: TimerConfig,
+  roundEnds: readonly number[],
+  elapsedMs: number,
+): number {
+  if (config.mode === "for-time-rests") return roundEnds.length;
+  const timeline = buildTimeline(config);
   const { segment, done } = positionAt(timeline, elapsedMs);
   if (done) return timeline.rounds ?? 0;
   if (segment.round === null) return 0;
@@ -187,6 +244,12 @@ export function describeTimer(config: TimerConfig): string {
       return config.capSeconds === null
         ? "For Time"
         : `For Time · Time Cap ${formatClock(config.capSeconds)}`;
+    case "for-time-rests": {
+      const name = `For Time · ${String(config.rounds)} Runden · ${formatClock(config.restSeconds)} Pause`;
+      return config.capSeconds === null
+        ? name
+        : `${name} · Time Cap ${formatClock(config.capSeconds)}`;
+    }
     case "amrap":
       return `AMRAP ${formatClock(config.seconds)}`;
     case "emom":

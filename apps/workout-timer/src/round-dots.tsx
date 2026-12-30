@@ -11,7 +11,7 @@ const CURRENT: Record<RingPhase, string> = {
 };
 
 /**
- * One dot per round of EMOM or Tabata: full for a complete round, in the phase color for the
+ * One dot per round of a timer with fixed rounds: full for a complete round, in the phase color for the
  * round that runs, faint for the rounds to come. Only for the eye: screen readers get the text.
  */
 export function RoundDots({

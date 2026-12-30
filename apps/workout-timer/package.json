@@ -1,9 +1,9 @@
 {
   "name": "workout-timer",
-  "version": "3.2.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "Timer für For Time, AMRAP, EMOM und Tabata. Mit Vorlauf, Pieptönen und Rundenzähler.",
+  "description": "Timer für For Time (auch mit Pausen), AMRAP, EMOM und Tabata. Mit Vorlauf und Pieptönen.",
   "pocketApp": {
     "title": "Workout Timer",
     "emoji": "⏱️",

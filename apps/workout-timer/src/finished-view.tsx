@@ -1,6 +1,8 @@
 import { Button } from "@pocket-apps/ui/components/button";
 import { Card, CardContent } from "@pocket-apps/ui/components/card";
 import { Flag, RotateCcw, Settings2, Timer, Trophy } from "lucide-react";
+import { useEffect, useState } from "react";
+import { SplitTable } from "./split-table.tsx";
 import {
   buildTimeline,
   completedRounds,
@@ -8,15 +10,23 @@ import {
   describeTimer,
   formatClock,
   positionAt,
+  roundSplits,
   type TimerConfig,
   workoutMs,
 } from "./timer.ts";
+
+/**
+ * How long the buttons wait after the end. They can be where "Fertig" was: the second tap of a
+ * double tap must not start a new timer, because then the result is lost.
+ */
+const TAP_GUARD_MS = 600;
 
 /** The result after the end: the time and the rounds. */
 export function FinishedView({
   config,
   elapsed,
   rounds,
+  roundEnds,
   onAgain,
   onNewTimer,
 }: {
@@ -25,13 +35,28 @@ export function FinishedView({
   elapsed: number;
   /** The rounds that the user counted (For Time, AMRAP). */
   rounds: number;
+  /** The elapsed time at the end of each round (For Time with rests). */
+  roundEnds: readonly number[];
   onAgain: () => void;
   onNewTimer: () => void;
 }) {
-  const timeline = buildTimeline(config);
+  const [ready, setReady] = useState(false);
+  const timeline = buildTimeline(config, roundEnds);
   const position = positionAt(timeline, elapsed);
   const seconds = Math.floor(workoutMs(timeline, elapsed) / 1000);
-  const { title, Icon, badge } = outcome(config, position.done);
+  const { title, Icon, badge } = outcome(config, position.done, roundEnds.length);
+  const splits = roundSplits(timeline, roundEnds);
+  const completed = completedRounds(config, roundEnds, elapsed);
+
+  // Sync with a browser timer.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setReady(true);
+    }, TAP_GUARD_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, []);
 
   return (
     <div className="flex flex-col gap-4">
@@ -58,18 +83,25 @@ export function FinishedView({
               <dd className="text-3xl font-bold tracking-tight tabular-nums">
                 {countsRounds(config)
                   ? rounds
-                  : `${String(completedRounds(timeline, elapsed))} von ${String(timeline.rounds ?? 0)}`}
+                  : `${String(completed)} von ${String(timeline.rounds ?? 0)}`}
               </dd>
             </div>
           </dl>
+          {splits.length > 0 && <SplitTable splits={splits} />}
         </CardContent>
       </Card>
       <div className="grid grid-cols-2 gap-2">
-        <Button type="button" className="h-12" onClick={onAgain}>
+        <Button type="button" className="h-12" disabled={!ready} onClick={onAgain}>
           <RotateCcw aria-hidden="true" />
           Nochmal
         </Button>
-        <Button type="button" variant="outline" className="h-12" onClick={onNewTimer}>
+        <Button
+          type="button"
+          variant="outline"
+          className="h-12"
+          disabled={!ready}
+          onClick={onNewTimer}
+        >
           <Settings2 aria-hidden="true" />
           Neuer Timer
         </Button>
@@ -80,28 +112,34 @@ export function FinishedView({
 
 /**
  * For Time ends with "Fertig" (done) or at the time cap. The other modes end at the end of the
- * timeline (done) or with "Beenden" before it.
+ * timeline (done) or with "Beenden" before it. For Time with rests can end in all three ways: it
+ * is done after its last round.
  */
-function outcome(config: TimerConfig, reachedEnd: boolean) {
+function outcome(config: TimerConfig, reachedEnd: boolean, endedRounds: number) {
   const done = {
     title: "Geschafft!",
     Icon: Trophy,
     badge: "mb-2 flex size-16 items-center justify-center rounded-full bg-chart-3/15",
   };
-  if (config.mode === "for-time") {
-    return reachedEnd
-      ? {
-          title: "Time Cap",
-          Icon: Timer,
-          badge: "mb-2 flex size-16 items-center justify-center rounded-full bg-chart-2/15",
-        }
-      : done;
+  const timeCap = {
+    title: "Time Cap",
+    Icon: Timer,
+    badge: "mb-2 flex size-16 items-center justify-center rounded-full bg-chart-2/15",
+  };
+  const stopped = {
+    title: "Beendet",
+    Icon: Flag,
+    badge: "mb-2 flex size-16 items-center justify-center rounded-full bg-muted",
+  };
+  switch (config.mode) {
+    case "for-time":
+      return reachedEnd ? timeCap : done;
+    case "for-time-rests":
+      if (endedRounds === config.rounds) return done;
+      return reachedEnd ? timeCap : stopped;
+    case "amrap":
+    case "emom":
+    case "tabata":
+      return reachedEnd ? done : stopped;
   }
-  return reachedEnd
-    ? done
-    : {
-        title: "Beendet",
-        Icon: Flag,
-        badge: "mb-2 flex size-16 items-center justify-center rounded-full bg-muted",
-      };
 }
